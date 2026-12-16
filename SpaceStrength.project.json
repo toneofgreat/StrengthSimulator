@@ -1,0 +1,45 @@
+{
+  "name": "SpaceStrengthSimulator",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "SpaceStrengthServer": {
+        "$path": "src/server/SpaceStrengthServer.server.lua"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "SpaceStrengthConfig": {
+        "$path": "src/shared/SpaceStrengthConfig.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "SpaceStrengthClient": {
+          "$path": "src/client/SpaceStrengthClient.client.lua"
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "FilteringEnabled": true
+      },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [1024, 4, 1024],
+          "Position": [0, -2, 0],
+          "Color": [0.04, 0.03, 0.10],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      }
+    }
+  }
+}

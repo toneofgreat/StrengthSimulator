@@ -1,0 +1,1805 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">3</float>
+      <float name="FogEnd">1200</float>
+      <float name="FogStart">0</float>
+      <Color3 name="OutdoorAmbient">
+        <R>0.5</R>
+        <G>0.5</G>
+        <B>0.55</B>
+      </Color3>
+      <string name="TimeOfDay">13:00:00</string>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="ModuleScript" referent="2">
+      <Properties>
+        <string name="Name">LiftingConfig</string>
+        <string name="Source"><![CDATA[local Config = {}
+
+-- 52 weights: name, gain, coinReward, price, color, icon, description
+Config.WEIGHTS = {
+	{name="Paper Weight",       gain=1,       coinReward=1,      price=0,      color=Color3.fromRGB(210,210,210), icon="📄", desc="A 2 lb office paper weight from the supply closet. Embarrassing, but everyone starts here."},
+	{name="Foam Block",         gain=2,       coinReward=2,      price=50,     color=Color3.fromRGB(255,220,130), icon="🟨", desc="5 lb physical therapy foam block. Bright colors, soft grip. Your grandma uses these."},
+	{name="Plastic Dumbbell",   gain=4,       coinReward=4,      price=200,    color=Color3.fromRGB(100,180,255), icon="🏋️", desc="10 lb pink plastic dumbbell. Found at every garage sale. Classic beginner gear."},
+	{name="Rubber Weight",      gain=7,       coinReward=6,      price=600,    color=Color3.fromRGB(80,200,80),   icon="🟢", desc="25 lb rubber bumper plate. Won't crack the floor when you inevitably drop it."},
+	{name="Wooden Log",         gain=12,      coinReward=10,     price=1500,   color=Color3.fromRGB(139,90,43),   icon="🪵", desc="50 lb freshly-cut oak log, bark still on. Old-school strongman training. Splinters included."},
+	{name="Iron Plate",         gain=20,      coinReward=17,     price=4000,   color=Color3.fromRGB(80,82,88),    icon="⚫", desc="45 lb classic cast iron plate. Smells like metal and ambition. The gym's bread and butter."},
+	{name="Steel Barbell",      gain=35,      coinReward=28,     price=10000,  color=Color3.fromRGB(160,162,170), icon="🔩", desc="100 lb Olympic steel barbell. Standard 7-foot competition bar. The real deal."},
+	{name="Concrete Block",     gain=60,      coinReward=48,     price=25000,  color=Color3.fromRGB(155,150,140), icon="🧱", desc="200 lb reinforced concrete cinder block. Construction sites fear your presence."},
+	{name="Car Tire",           gain=100,     coinReward=80,     price=60000,  color=Color3.fromRGB(30,30,30),    icon="🔘", desc="400 lb big-rig truck tire. Flip it, roll it, deadlift it. The ultimate strongman tool."},
+	{name="Boulder",            gain=170,     coinReward=136,    price=150000, color=Color3.fromRGB(120,110,100), icon="🪨", desc="700 lb rough granite boulder pulled from a quarry. Real strongmen lift these one-handed."},
+	{name="Golden Dumbbell",    gain=290,     coinReward=232,    price=375000, color=Color3.fromRGB(255,215,0),   icon="🥇", desc="1,200 lb solid 24-karat gold dumbbell. Impractical, ostentatious, and absolutely perfect."},
+	{name="Diamond Plate",      gain=490,     coinReward=392,    price=940000, color=Color3.fromRGB(180,240,255), icon="💎", desc="2,000 lb plate forged from compressed diamond. Sparkles magnificently under gym lighting."},
+	{name="Crystal Shard",      gain=840,     coinReward=672,    price=2350000,color=Color3.fromRGB(200,100,255), icon="🔮", desc="3,500 lb massive shard of pure arcane crystal. Hums with mystical resonant energy."},
+	{name="Ancient Stone",      gain=1430,    coinReward=1144,   price=5900000,color=Color3.fromRGB(180,140,80),  icon="🗿", desc="6,000 lb monolith carved by forgotten titans. Runes on its surface glow faintly when lifted."},
+	{name="Meteor Fragment",    gain=2440,    coinReward=1952,   price=1.5e7,  color=Color3.fromRGB(255,120,50),  icon="☄️", desc="10,000 lb iron-nickel meteorite fragment. Still slightly warm from atmospheric reentry."},
+	{name="Magma Rock",         gain=4150,    coinReward=3320,   price=3.7e7,  color=Color3.fromRGB(255,60,0),    icon="🌋", desc="17,000 lb volcanic basalt fresh from an active lava tube. Wear heat-resistant gloves."},
+	{name="Frozen Glacier",     gain=7060,    coinReward=5650,   price=9.3e7,  color=Color3.fromRGB(150,220,255), icon="🧊", desc="30,000 lb compacted Arctic glacier ice. Absolute zero temperature. Do NOT lick it."},
+	{name="Thunder Anvil",      gain=12000,   coinReward=9600,   price=2.3e8,  color=Color3.fromRGB(255,255,50),  icon="⚡", desc="50,000 lb blacksmith's anvil struck by lightning so many times it's permanently charged."},
+	{name="Dark Matter Cube",   gain=20400,   coinReward=16320,  price=5.8e8,  color=Color3.fromRGB(20,0,40),     icon="🖤", desc="85,000 lb compressed dark matter cube. Bends space slightly. Nearby clocks run slow."},
+	{name="Void Stone",         gain=34700,   coinReward=27760,  price=1.4e9,  color=Color3.fromRGB(40,0,80),     icon="🌑", desc="150,000 lb stone pulled from the void between worlds. Physics doesn't fully apply to it."},
+	{name="Celestial Weight",   gain=59000,   coinReward=47200,  price=3.5e9,  color=Color3.fromRGB(200,180,255), icon="⭐", desc="250,000 lb astral body fragment. Blessed by the constellation spirits of seven star systems."},
+	{name="Nebula Barbell",     gain=100000,  coinReward=80000,  price=8.8e9,  color=Color3.fromRGB(255,100,200), icon="🌸", desc="430,000 lb barbell forged inside a stellar nursery nebula over one million years."},
+	{name="Star Core",          gain=170000,  coinReward=136000, price=2.2e10, color=Color3.fromRGB(255,255,150), icon="🌟", desc="750,000 lb compressed stellar core fragment. Still undergoing active fusion reactions."},
+	{name="Black Hole Plate",   gain=290000,  coinReward=232000, price=5.5e10, color=Color3.fromRGB(10,10,10),    icon="🌀", desc="1.2M lb exotic matter plate with measurable gravitational pull. Objects orbit it slowly."},
+	{name="Quantum Block",      gain=490000,  coinReward=392000, price=1.4e11, color=Color3.fromRGB(0,255,200),   icon="💫", desc="2.1M lb quantum-state block. Exists in multiple gyms simultaneously until observed."},
+	{name="Antimatter Sphere",  gain=833000,  coinReward=666400, price=3.4e11, color=Color3.fromRGB(255,0,100),   icon="💥", desc="3.5M lb sphere of stable antimatter in a magnetic containment field. Do NOT drop."},
+	{name="Plasma Dumbbell",    gain=1420000, coinReward=1136000,price=8.5e11, color=Color3.fromRGB(255,150,0),   icon="🔥", desc="6M lb dumbbell of magnetically-contained fourth-state-of-matter plasma. Scorching hot."},
+	{name="Solar Flare Weight", gain=2410000, coinReward=1928000,price=2.1e12, color=Color3.fromRGB(255,200,0),   icon="☀️", desc="10M lb solidified solar ejection mass. Hotter than the sun's corona. Melts the floor."},
+	{name="Galactic Titan",     gain=4100000, coinReward=3280000,price=5.3e12, color=Color3.fromRGB(100,50,200),  icon="🌌", desc="17M lb collapsed galactic core material. Weighs like a small moon. Visible from orbit."},
+	{name="Universal Boulder",  gain=6970000, coinReward=5576000,price=1.3e13, color=Color3.fromRGB(50,150,255),  icon="🔵", desc="29M lb boulder condensed from universal background radiation. One per galaxy."},
+	{name="Dimensional Cube",   gain=11900000,coinReward=9520000,price=3.3e13, color=Color3.fromRGB(0,255,100),   icon="🟦", desc="50M lb hypercube with 8 sides. You can only perceive 6 of them. The others perceive you."},
+	{name="Temporal Stone",     gain=20200000,coinReward=1.62e7, price=8.2e13, color=Color3.fromRGB(200,255,200), icon="⏰", desc="85M lb stone from which time flows differently. Objects near it age a thousand years per lift."},
+	{name="Cosmic Anvil",       gain=34300000,coinReward=2.74e7, price=2.0e14, color=Color3.fromRGB(255,100,255), icon="🌠", desc="145M lb anvil forged at the exact millisecond of the Big Bang. Oldest object in existence."},
+	{name="Reality Shard",      gain=58400000,coinReward=4.67e7, price=5.1e14, color=Color3.fromRGB(255,255,255), icon="🔱", desc="250M lb fragment of raw reality itself. The universe patches itself after each lift."},
+	{name="Ethereal Weight",    gain=99300000,coinReward=7.94e7, price=1.3e15, color=Color3.fromRGB(200,240,255), icon="👻", desc="420M lb weight that barely materializes. Translucent, ethereal, and impossibly heavy."},
+	{name="Divine Barbell",     gain=1.69e8,  coinReward=1.35e8, price=3.2e15, color=Color3.fromRGB(255,230,100), icon="✨", desc="715M lb barbell handed down from divine beings. Smells faintly of ozone and destiny."},
+	{name="Sacred Boulder",     gain=2.87e8,  coinReward=2.3e8,  price=7.9e15, color=Color3.fromRGB(240,200,255), icon="🏔️", desc="1.2B lb boulder worshipped by ancient monks for 10,000 years. Still warm from their prayers."},
+	{name="Holy Titanium",      gain=4.88e8,  coinReward=3.9e8,  price=2.0e16, color=Color3.fromRGB(255,245,200), icon="😇", desc="2B lb bar of pure titanium individually blessed by one thousand celestial angels."},
+	{name="Angelic Plate",      gain=8.30e8,  coinReward=6.64e8, price=4.9e16, color=Color3.fromRGB(255,255,220), icon="🪽", desc="3.4B lb celestial weight plate. Feather-light. Just kidding — 3.4 BILLION pounds."},
+	{name="Seraphim Weight",    gain=1.41e9,  coinReward=1.13e9, price=1.2e17, color=Color3.fromRGB(255,200,150), icon="👼", desc="5.8B lb six-winged seraphim compressed into weight form. Its wings still occasionally flutter."},
+	{name="Godly Stone",        gain=2.40e9,  coinReward=1.92e9, price=3.1e17, color=Color3.fromRGB(255,170,0),   icon="⚡", desc="10B lb training stone used by lesser gods on rest days. They use two hands. You use one."},
+	{name="Transcendent Cube",  gain=4.08e9,  coinReward=3.26e9, price=7.6e17, color=Color3.fromRGB(200,255,255), icon="🔮", desc="17B lb metaphysical cube existing partly outside our universe. Impossible. Lifted anyway."},
+	{name="Omega Barbell",      gain=6.94e9,  coinReward=5.55e9, price=1.9e18, color=Color3.fromRGB(150,0,255),   icon="🔚", desc="29B lb final-form barbell. The last weight anyone was supposed to need. You kept going."},
+	{name="Alpha Sphere",       gain=1.18e10, coinReward=9.44e9, price=4.7e18, color=Color3.fromRGB(255,50,50),   icon="🔝", desc="50B lb primordial sphere from the first microsecond of the universe. Pre-dates matter itself."},
+	{name="Infinity Weight",    gain=2.01e10, coinReward=1.61e10,price=1.2e19, color=Color3.fromRGB(0,200,255),   icon="♾️", desc="85B lb paradox weight. The closer to fully lifting it you get, the heavier it becomes."},
+	{name="Eternity Stone",     gain=3.41e10, coinReward=2.73e10,price=2.9e19, color=Color3.fromRGB(100,255,100), icon="💠", desc="145B lb stone that has existed longer than the concept of time. It was here before everything."},
+	{name="Beyond Plate",       gain=5.80e10, coinReward=4.64e10,price=7.3e19, color=Color3.fromRGB(255,100,0),   icon="🌐", desc="247B lb weight from outside observable existence. Physics refuses to acknowledge it."},
+	{name="Mythical Anvil",     gain=9.86e10, coinReward=7.89e10,price=1.8e20, color=Color3.fromRGB(200,100,50),  icon="📖", desc="420B lb anvil mentioned only in myths older than written language. Destroyed civilizations."},
+	{name="Legendary Core",     gain=1.68e11, coinReward=1.34e11,price=4.5e20, color=Color3.fromRGB(255,200,50),  icon="🐲", desc="715B lb core ripped from the chest of a legendary world-devouring beast. Still beating."},
+	{name="ULTIMATE WEIGHT",    gain=2.85e11, coinReward=2.28e11,price=1.1e21, color=Color3.fromRGB(255,50,150),  icon="💯", desc="1.2T lbs. The culmination of all lifting knowledge. There was nothing supposed to be beyond this."},
+	{name="Supreme God Weight", gain=4.85e11, coinReward=3.88e11,price=2.8e21, color=Color3.fromRGB(200,0,255),   icon="👑", desc="2T lbs. The personal training weight of the supreme deity of strength. Casually set down one day."},
+	{name="Creation's Burden",  gain=8.24e11, coinReward=6.59e11,price=7.0e21, color=Color3.fromRGB(255,255,100), icon="🌍", desc="3.4T lbs. The combined weight of all creation, compressed and handed to you. Lift it. Carry it all."},
+}
+
+-- 20 rebirths
+Config.REBIRTHS = {
+	{name="Novice",       reqStrength=1e3,    mult=1.5,  color=Color3.fromRGB(150,200,150)},
+	{name="Apprentice",   reqStrength=5e3,    mult=1.5,  color=Color3.fromRGB(100,200,100)},
+	{name="Journeyman",   reqStrength=2e4,    mult=1.5,  color=Color3.fromRGB(50,200,50)},
+	{name="Adept",        reqStrength=1e5,    mult=1.5,  color=Color3.fromRGB(50,200,100)},
+	{name="Expert",       reqStrength=5e5,    mult=1.5,  color=Color3.fromRGB(50,180,150)},
+	{name="Master",       reqStrength=2e6,    mult=1.5,  color=Color3.fromRGB(50,150,255)},
+	{name="Grandmaster",  reqStrength=1e7,    mult=1.5,  color=Color3.fromRGB(0,100,255)},
+	{name="Champion",     reqStrength=5e7,    mult=1.5,  color=Color3.fromRGB(100,0,255)},
+	{name="Legend",       reqStrength=2.5e8,  mult=1.5,  color=Color3.fromRGB(200,0,255)},
+	{name="Titan",        reqStrength=1e9,    mult=1.5,  color=Color3.fromRGB(255,150,0)},
+	{name="Colossus",     reqStrength=5e9,    mult=1.5,  color=Color3.fromRGB(255,100,0)},
+	{name="Behemoth",     reqStrength=2.5e10, mult=1.5,  color=Color3.fromRGB(255,50,0)},
+	{name="Juggernaut",   reqStrength=1e11,   mult=1.5,  color=Color3.fromRGB(255,0,50)},
+	{name="Warlord",      reqStrength=5e11,   mult=1.5,  color=Color3.fromRGB(255,0,100)},
+	{name="Demigod",      reqStrength=2e12,   mult=2.0,  color=Color3.fromRGB(200,0,150)},
+	{name="Deity",        reqStrength=1e13,   mult=2.0,  color=Color3.fromRGB(150,0,255)},
+	{name="Elder God",    reqStrength=5e13,   mult=2.0,  color=Color3.fromRGB(100,0,200)},
+	{name="Ancient One",  reqStrength=2.5e14, mult=2.0,  color=Color3.fromRGB(50,0,200)},
+	{name="Primordial",   reqStrength=1e15,   mult=3.0,  color=Color3.fromRGB(0,0,200)},
+	{name="The Absolute", reqStrength=5e15,   mult=5.0,  color=Color3.fromRGB(255,255,255)},
+}
+
+-- 3 ascensions
+Config.ASCENSIONS = {
+	{name="Ascended",    reqRebirths=20, permMult=10,   color=Color3.fromRGB(180,200,255), aura="Blue Ethereal Glow"},
+	{name="Transcended", reqRebirths=20, permMult=100,  color=Color3.fromRGB(255,210,100), aura="Golden Flame Aura"},
+	{name="Beyond",      reqRebirths=20, permMult=1000, color=Color3.fromRGB(255,100,255), aura="Reality Fracture Aura"},
+}
+
+-- 5 bosses
+Config.BOSSES = {
+	{name="Iron Golem",      hp=1e6,  reqStrength=1e4,  coinReward=5000,  petReward="Iron Heart",       color=Color3.fromRGB(80,82,88),   respawnTime=300, desc="A lumbering construct of living iron. Its fists hit like wrecking balls!"},
+	{name="Thunder Dragon",  hp=1e9,  reqStrength=1e6,  coinReward=5e5,   petReward="Storm Scale",      color=Color3.fromRGB(100,140,255),respawnTime=300, desc="An ancient dragon whose roar summons actual thunderstorms. Lightning crackles from its scales!"},
+	{name="Void Titan",      hp=1e12, reqStrength=1e9,  coinReward=5e8,   petReward="Void Crystal",     color=Color3.fromRGB(40,0,80),    respawnTime=300, desc="Born from nothing between the stars. Its mere presence warps local reality!"},
+	{name="Celestial Angel", hp=1e15, reqStrength=1e12, coinReward=5e11,  petReward="Halo Fragment",    color=Color3.fromRGB(255,255,200),respawnTime=300, desc="A colossal fallen guardian of the cosmos. Its broken halo still blazes with divine light!"},
+	{name="THE DESTROYER",   hp=1e18, reqStrength=1e15, coinReward=5e14,  petReward="Destroyer's Core", color=Color3.fromRGB(200,0,0),    respawnTime=300, desc="THE END OF ALL THINGS. An entity born solely to unmake the universe. You are its final obstacle."},
+}
+
+-- 8 morphs
+Config.MORPHS = {
+	{name="Default",    reqStrength=0,    price=0,    scale={x=1.0,y=1.0,z=1.0}, bodyColor=Color3.fromRGB(255,200,140), color=Color3.fromRGB(220,180,140), icon="👤", desc="Normal human form. 5'10\", 180 lbs, full of untapped potential."},
+	{name="Buff",       reqStrength=1e4,  price=1e5,  scale={x=1.1,y=1.0,z=1.1}, bodyColor=Color3.fromRGB(220,170,120), color=Color3.fromRGB(210,160,110), icon="💪", desc="Visible muscle definition. Shirts are now tight. People notice you at the gym."},
+	{name="Muscular",   reqStrength=1e6,  price=1e7,  scale={x=1.3,y=1.0,z=1.3}, bodyColor=Color3.fromRGB(200,150,100), color=Color3.fromRGB(220,100,50),  icon="🏋️", desc="Commanding physique. Veins visible. Strangers ask if you compete. 30% larger."},
+	{name="Giant",      reqStrength=1e8,  price=1e9,  scale={x=1.6,y=1.3,z=1.6}, bodyColor=Color3.fromRGB(180,100,50),  color=Color3.fromRGB(255,100,50),  icon="🦾", desc="Towering 8-foot frame. You don't walk into rooms — you fill them. 60% larger."},
+	{name="Titan",      reqStrength=1e10, price=1e11, scale={x=2.0,y=1.5,z=2.0}, bodyColor=Color3.fromRGB(160,80,80),   color=Color3.fromRGB(200,50,50),   icon="🌋", desc="The earth shakes underfoot. Standard doors are a suggestion. 2x human size."},
+	{name="Demigod",    reqStrength=1e12, price=1e13, scale={x=2.5,y=1.8,z=2.5}, bodyColor=Color3.fromRGB(150,100,200), color=Color3.fromRGB(150,0,255),   icon="⚡", desc="Half god, half unstoppable force. Your form glows faintly with divine energy. 2.5x size."},
+	{name="Deity",      reqStrength=1e14, price=1e15, scale={x=3.0,y=2.0,z=3.0}, bodyColor=Color3.fromRGB(255,200,50),  color=Color3.fromRGB(255,215,0),   icon="🌟", desc="A true god walks among mortals. Lesser beings cannot meet your gaze. 3x size."},
+	{name="BEYOND GOD", reqStrength=1e16, price=1e17, scale={x=4.0,y=2.5,z=4.0}, bodyColor=Color3.fromRGB(255,100,255), color=Color3.fromRGB(255,100,255), icon="👑", desc="Existence bends before your form. Reality is a suggestion. 4x size. The final form."},
+}
+
+-- 13 pets
+Config.PETS = {
+	{name="Puppy",           price=1000,  mult=0.05, rarity="Common",    color=Color3.fromRGB(200,150,100), icon="🐶", shopOnly=true,  desc="A fluffy golden retriever pup that chases your dumbbells and cheers every rep. +5% str."},
+	{name="Kitten",          price=1000,  mult=0.05, rarity="Common",    color=Color3.fromRGB(255,150,150), icon="🐱", shopOnly=true,  desc="A tabby kitten that sits on your gym bag and judges your form mercilessly. +5% str."},
+	{name="Fire Fox",        price=50000, mult=0.15, rarity="Uncommon",  color=Color3.fromRGB(255,100,0),   icon="🦊", shopOnly=true,  desc="A supernatural fox wreathed in crimson flame. Burns away fatigue so you lift harder. +15%."},
+	{name="Iron Heart",      price=0,     mult=0.10, rarity="Uncommon",  color=Color3.fromRGB(120,120,120), icon="❤️", bossOnly=true,  desc="A mechanical heart ripped from the Iron Golem. Pulses with iron-hard determination. +10%."},
+	{name="Storm Scale",     price=0,     mult=0.20, rarity="Rare",      color=Color3.fromRGB(100,150,255), icon="🐉", bossOnly=true,  desc="A luminescent Thunder Dragon scale. Storm energy crackles through it into your lifts. +20%."},
+	{name="Golden Dragon",   price=5e6,   mult=0.25, rarity="Rare",      color=Color3.fromRGB(255,215,0),   icon="🐲", shopOnly=true,  desc="A miniature gold dragon that coils around your arm. Ancient symbol of unstoppable power. +25%."},
+	{name="Crystal Phoenix", price=5e7,   mult=0.30, rarity="Epic",      color=Color3.fromRGB(200,100,255), icon="🦅", shopOnly=true,  desc="A phoenix reborn from crystal shards instead of ash. Glows brighter with every lift. +30%."},
+	{name="Void Crystal",    price=0,     mult=0.40, rarity="Epic",      color=Color3.fromRGB(80,0,150),    icon="💜", bossOnly=true,  desc="Pitch-black crystal from the heart of the Void Titan. Absorbs energy and channels raw strength. +40%."},
+	{name="Celestial Bunny", price=5e9,   mult=0.50, rarity="Legendary", color=Color3.fromRGB(200,255,255), icon="🐰", shopOnly=true,  desc="A snow-white bunny with glowing star-shaped markings. Descended from the celestial plane. +50%."},
+	{name="Halo Fragment",   price=0,     mult=0.60, rarity="Legendary", color=Color3.fromRGB(255,255,150), icon="😇", bossOnly=true,  desc="A shard of a fallen angel's halo. Still radiates divine blessing that amplifies every rep. +60%."},
+	{name="Shadow Wolf",     price=5e11,  mult=0.75, rarity="Legendary", color=Color3.fromRGB(30,30,60),    icon="🐺", shopOnly=true,  desc="A wolf forged from living shadow. It hunts weakness in your muscles and tears it out. +75%."},
+	{name="Cosmic Cat",      price=5e13,  mult=1.00, rarity="Mythic",    color=Color3.fromRGB(100,0,200),   icon="😸", shopOnly=true,  desc="A cat that has witnessed the birth and death of galaxies. Its purr resonates at cosmic frequency. +100%."},
+	{name="Destroyer's Core",price=0,     mult=2.00, rarity="Mythic",    color=Color3.fromRGB(255,0,0),     icon="💀", bossOnly=true,  desc="The beating black heart of THE DESTROYER. Contains the strength of all it has ever annihilated. +200%."},
+}
+
+-- 10 titles
+Config.TITLES = {
+	{name="Newbie",          price=0,    reqStrength=0,    color=Color3.fromRGB(180,180,180), icon="🌱", desc="Your journey begins. The iron awaits. Nobody is born strong — you chose to start."},
+	{name="Lifter",          price=500,  reqStrength=500,  color=Color3.fromRGB(100,200,100), icon="💪", desc="You actually lift. The iron respects you now. Calluses forming. Gains incoming."},
+	{name="Strong",          price=5e3,  reqStrength=5e3,  color=Color3.fromRGB(50,200,50),   icon="🔥", desc="Noticeably above average. People move out of your way at the gym. Arms are a statement."},
+	{name="Powerful",        price=5e4,  reqStrength=5e4,  color=Color3.fromRGB(50,150,255),  icon="⚡", desc="Raw power radiates from you. Your handshake is a warning. PR every session."},
+	{name="Mighty",          price=5e5,  reqStrength=5e5,  color=Color3.fromRGB(0,100,255),   icon="🏔️", desc="Mighty beyond mortal measure. Mountains acknowledge you as geological peer."},
+	{name="Titan",           price=5e6,  reqStrength=5e6,  color=Color3.fromRGB(180,0,255),   icon="🌋", desc="The earth trembles at your footsteps. Lesser lifters whisper your name in reverent awe."},
+	{name="God of Strength", price=5e8,  reqStrength=5e7,  color=Color3.fromRGB(255,150,0),   icon="⚡", desc="Strength is not something you have. It is what you ARE. Mortals light candles in your name."},
+	{name="Legend",          price=5e10, reqStrength=5e8,  color=Color3.fromRGB(255,100,0),   icon="📜", desc="Your deeds are permanently recorded in the ancient scrolls of lifting lore. Eternal."},
+	{name="Transcendent",    price=5e12, reqStrength=5e9,  color=Color3.fromRGB(255,0,100),   icon="🌌", desc="You have shattered the limits of mortality. What you are now has no proper name."},
+	{name="THE ABSOLUTE",    price=1e15, reqStrength=1e12, color=Color3.fromRGB(255,255,255), icon="👑", desc="There is no greater strength. You are the ceiling. The summit. THE ABSOLUTE peak of existence."},
+}
+
+return Config
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="3">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="4">
+      <Properties>
+        <string name="Name">LiftingServer</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[local Players            = game:GetService("Players")
+local DataStoreService   = game:GetService("DataStoreService")
+local ReplicatedStorage  = game:GetService("ReplicatedStorage")
+local RunService         = game:GetService("RunService")
+local Workspace          = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("LiftingConfig"))
+
+-- ============================================================
+-- REMOTES  (created FIRST so client never gets a nil WaitForChild)
+-- ============================================================
+local function makeRemote(name)
+	local r = Instance.new("RemoteEvent")
+	r.Name = name
+	r.Parent = ReplicatedStorage
+	return r
+end
+
+local R = {
+	UpdateData        = makeRemote("UpdateData"),
+	Lift              = makeRemote("Lift"),
+	BuyWeight         = makeRemote("BuyWeight"),
+	BuyPet            = makeRemote("BuyPet"),
+	EquipPet          = makeRemote("EquipPet"),
+	BuyTitle          = makeRemote("BuyTitle"),
+	EquipTitle        = makeRemote("EquipTitle"),
+	BuyMorph          = makeRemote("BuyMorph"),
+	EquipMorph        = makeRemote("EquipMorph"),
+	Rebirth           = makeRemote("Rebirth"),
+	Ascend            = makeRemote("Ascend"),
+	BossUpdate        = makeRemote("BossUpdate"),
+	UpdateLeaderboard = makeRemote("UpdateLeaderboard"),
+	Notification      = makeRemote("Notification"),
+}
+
+-- ============================================================
+-- DATASTORES (wrapped so Studio without API Services doesn't crash)
+-- ============================================================
+local PlayerDS, StrengthLB, TimeLB
+local dsOk = pcall(function()
+	PlayerDS   = DataStoreService:GetDataStore("LiftingSimulator_Player_v1")
+	StrengthLB = DataStoreService:GetOrderedDataStore("LiftingSimulator_Strength_v1")
+	TimeLB     = DataStoreService:GetOrderedDataStore("LiftingSimulator_Time_v1")
+end)
+if not dsOk then
+	warn("⚠️ DataStore unavailable — enable 'Allow HTTP Requests' + 'Enable Studio Access to API Services' for saving to work.")
+end
+
+-- ============================================================
+-- HELPERS
+-- ============================================================
+local function fmt(n)
+	n = math.floor(n or 0)
+	if     n >= 1e18 then return string.format("%.2fQT", n/1e18)
+	elseif n >= 1e15 then return string.format("%.2fQ",  n/1e15)
+	elseif n >= 1e12 then return string.format("%.2fT",  n/1e12)
+	elseif n >= 1e9  then return string.format("%.2fB",  n/1e9)
+	elseif n >= 1e6  then return string.format("%.2fM",  n/1e6)
+	elseif n >= 1e3  then return string.format("%.2fK",  n/1e3)
+	else return tostring(n) end
+end
+
+local function tFind(t, v)
+	for _, x in pairs(t) do if x == v then return true end end
+	return false
+end
+
+-- ============================================================
+-- PLAYER DATA
+-- ============================================================
+local playerData = {}
+
+local function defaultData()
+	return {
+		strength      = 0,
+		maxStrength   = 0,
+		coins         = 0,
+		timePlayed    = 0,
+		rebirths      = 0,
+		ascensions    = 0,
+		rebirthMult   = 1,
+		ascensionMult = 1,
+		currentWeight = 1,
+		ownedWeights  = {1},
+		equippedPet   = nil,
+		ownedPets     = {},
+		equippedTitle = "Newbie",
+		ownedTitles   = {"Newbie"},
+		currentMorph  = "Default",
+		ownedMorphs   = {"Default"},
+		bossKills     = {},
+	}
+end
+
+local function loadData(player)
+	local data
+	local ok, result = pcall(function()
+		if not PlayerDS then return nil end
+		return PlayerDS:GetAsync("p_"..player.UserId)
+	end)
+	if ok and result then
+		data = result
+		local def = defaultData()
+		for k, v in pairs(def) do
+			if data[k] == nil then data[k] = v end
+		end
+	else
+		data = defaultData()
+	end
+	data._sessionStart = os.time()
+	playerData[player.UserId] = data
+	return data
+end
+
+local function saveData(player)
+	local data = playerData[player.UserId]
+	if not data then return end
+	local sessionSecs = os.time() - (data._sessionStart or os.time())
+	data.timePlayed   = (data.timePlayed or 0) + sessionSecs
+	data._sessionStart = os.time()
+	if data.strength > (data.maxStrength or 0) then
+		data.maxStrength = data.strength
+	end
+	local toSave = {}
+	for k, v in pairs(data) do
+		if string.sub(k, 1, 1) ~= "_" then
+			toSave[k] = v
+		end
+	end
+	if PlayerDS then pcall(function() PlayerDS:SetAsync("p_"..player.UserId, toSave) end) end
+	if StrengthLB and (data.maxStrength or 0) > 0 then
+		pcall(function()
+			StrengthLB:SetAsync("p_"..player.UserId, math.min(math.floor(data.maxStrength), 2^53-1))
+		end)
+	end
+	if TimeLB and (data.timePlayed or 0) > 0 then
+		pcall(function()
+			TimeLB:SetAsync("p_"..player.UserId, math.min(math.floor(data.timePlayed), 2^53-1))
+		end)
+	end
+end
+
+local function sendData(player)
+	local data = playerData[player.UserId]
+	if data then R.UpdateData:FireClient(player, data) end
+end
+
+-- ============================================================
+-- MULTIPLIER
+-- ============================================================
+local function getMult(data)
+	local petMult = 1
+	if data.equippedPet then
+		for _, p in pairs(Config.PETS) do
+			if p.name == data.equippedPet then
+				petMult = 1 + p.mult; break
+			end
+		end
+	end
+	return (data.rebirthMult or 1) * (data.ascensionMult or 1) * petMult
+end
+
+-- ============================================================
+-- MORPH
+-- ============================================================
+local function applyMorph(player)
+	local data = playerData[player.UserId]
+	if not data then return end
+	local morphData
+	for _, m in pairs(Config.MORPHS) do
+		if m.name == data.currentMorph then morphData = m; break end
+	end
+	if not morphData then return end
+	local char = player.Character
+	if not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local s = morphData.scale
+	local function setScale(n, v)
+		local sv = hum:FindFirstChild(n)
+		if sv then sv.Value = v end
+	end
+	setScale("BodyDepthScale",  s.z)
+	setScale("BodyHeightScale", s.y)
+	setScale("BodyWidthScale",  s.x)
+	setScale("HeadScale",       math.max(0.8, s.y * 0.85))
+	for _, part in pairs(char:GetChildren()) do
+		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+			part.Color = morphData.bodyColor
+		end
+	end
+end
+
+-- ============================================================
+-- EQUIPPED WEIGHT VISUAL
+-- ============================================================
+local function updateWeightModel(player)
+	local data = playerData[player.UserId]
+	if not data then return end
+	local char = player.Character
+	if not char then return end
+
+	-- Support R15 (RightHand) and R6 (Right Arm)
+	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+	if not hand then return end
+
+	-- Remove all old weight parts (named EqWt_*)
+	for _, v in pairs(char:GetDescendants()) do
+		if v.IsA and v:IsA("BasePart") and v.Name:sub(1,5) == "EqWt_" then v:Destroy() end
+		if v.IsA and v:IsA("Weld")     and v.Name:sub(1,5) == "EqWt_" then v:Destroy() end
+	end
+
+	local idx   = data.currentWeight or 1
+	local wData = Config.WEIGHTS[idx]
+	if not wData then return end
+
+	local t      = (idx - 1) / 51      -- 0 → 1
+	local sz     = 1 + t * 14          -- 1 → 15 studs
+	local col    = wData.color
+	local isGlow = idx >= 10
+	local mat    = isGlow and Enum.Material.Neon or Enum.Material.Metal
+
+	-- Attach a part to the hand via explicit Weld (C0 = offset from hand, C1 = offset from part)
+	local function attach(suffix, size, c0, shape, trans, matOvr)
+		local p = Instance.new("Part")
+		if shape then p.Shape = shape end
+		p.Name        = "EqWt_" .. suffix
+		p.Size        = size
+		p.Color       = col
+		p.Material    = matOvr or mat
+		p.Anchored    = false
+		p.CanCollide  = false
+		p.CastShadow  = false
+		p.Massless    = true
+		p.Transparency= trans or 0
+		p.Parent      = char         -- parent directly to character model
+
+		local w = Instance.new("Weld")
+		w.Name  = "EqWt_weld_" .. suffix
+		w.Part0 = hand
+		w.Part1 = p
+		w.C0    = c0                 -- offset from hand center
+		w.C1    = CFrame.new()       -- joint at part center
+		w.Parent = char
+		return p
+	end
+
+	-- Dumbbell hangs below the palm, bar runs along the hand's X axis
+	local yOff = -0.55  -- studs below hand center (constant; weight just gets bigger)
+
+	-- Central bar
+	attach("bar",
+		Vector3.new(sz * 1.5, sz * 0.18, sz * 0.18),
+		CFrame.new(0, yOff, 0))
+
+	-- Outer plates at each end of the bar
+	for _, s in pairs({sz * 0.65, -sz * 0.65}) do
+		attach("plate_"..s,
+			Vector3.new(sz * 0.18, sz * 0.68, sz * 0.68),
+			CFrame.new(s, yOff, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Enum.PartType.Cylinder)
+	end
+
+	-- Inner plates for weight tier 7+
+	if idx >= 7 then
+		for _, s in pairs({sz * 0.40, -sz * 0.40}) do
+			attach("inner_"..s,
+				Vector3.new(sz * 0.14, sz * 0.52, sz * 0.52),
+				CFrame.new(s, yOff, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				Enum.PartType.Cylinder)
+		end
+	end
+
+	-- Neon glow orb overlapping the bar for high-tier weights
+	if isGlow then
+		attach("glow",
+			Vector3.new(sz * 0.72, sz * 0.72, sz * 0.72),
+			CFrame.new(0, yOff, 0),
+			Enum.PartType.Ball, 0.42, Enum.Material.Neon)
+	end
+end
+
+-- ============================================================
+-- MAP BUILDING
+-- ============================================================
+local bossArenaPos = Vector3.new(300, 1, 0)
+
+local function makePart(parent, name, sz, cf, col, mat, canCol, trans)
+	local p = Instance.new("Part")
+	p.Name        = name or "Part"
+	p.Size        = sz
+	p.CFrame      = cf
+	p.Color       = col or Color3.fromRGB(163,162,165)
+	p.Material    = mat or Enum.Material.SmoothPlastic
+	p.Anchored    = true
+	p.CanCollide  = canCol ~= false
+	p.Transparency= trans or 0
+	p.TopSurface  = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent      = parent
+	return p
+end
+
+local function neon(parent, name, sz, cf, col)
+	return makePart(parent, name, sz, cf, col, Enum.Material.Neon, false, 0)
+end
+
+local function addSurfaceLabel(part, face, text, textCol)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face or Enum.NormalId.Front
+	sg.AlwaysOnTop = false
+	sg.Parent = part
+	local tl = Instance.new("TextLabel")
+	tl.Size = UDim2.new(1,0,1,0)
+	tl.BackgroundTransparency = 1
+	tl.Text = text
+	tl.TextColor3 = textCol or Color3.fromRGB(255,255,255)
+	tl.Font = Enum.Font.GothamBold
+	tl.TextScaled = true
+	tl.Parent = sg
+end
+
+local function makeBench(f, pos)
+	makePart(f,"Seat",   Vector3.new(4,0.4,1.2), CFrame.new(pos),                            Color3.fromRGB(40,40,40),   Enum.Material.SmoothPlastic)
+	makePart(f,"Back",   Vector3.new(4,0.4,0.8), CFrame.new(pos+Vector3.new(0,0.3,-0.9))*CFrame.Angles(math.rad(-20),0,0), Color3.fromRGB(50,50,50), Enum.Material.SmoothPlastic)
+	for _,ox in pairs({1.5,-1.5}) do for _,oz in pairs({0.4,-0.4}) do
+		makePart(f,"Leg", Vector3.new(0.2,0.9,0.2), CFrame.new(pos+Vector3.new(ox,-0.65,oz)), Color3.fromRGB(100,100,110), Enum.Material.Metal)
+	end end
+end
+
+local function makeBarbell(f, pos, plateCol)
+	makePart(f,"Bar",    Vector3.new(8,0.3,0.3),  CFrame.new(pos),                            Color3.fromRGB(160,162,170),Enum.Material.Metal)
+	for _,ox in pairs({3.5,-3.5}) do
+		makePart(f,"Plate",  Vector3.new(0.4,2,2), CFrame.new(pos+Vector3.new(ox,0,0)),       plateCol or Color3.fromRGB(40,40,40), Enum.Material.Metal)
+	end
+	for _,ox in pairs({2.8,-2.8}) do
+		makePart(f,"InnerPl",Vector3.new(0.4,1.5,1.5),CFrame.new(pos+Vector3.new(ox,0,0)),    plateCol or Color3.fromRGB(70,70,70), Enum.Material.Metal)
+	end
+end
+
+local function makeTreadmill(f, pos)
+	makePart(f,"TBase",   Vector3.new(3,0.3,5),   CFrame.new(pos),                             Color3.fromRGB(25,25,25),  Enum.Material.SmoothPlastic)
+	makePart(f,"TBelt",   Vector3.new(2.6,0.06,4),CFrame.new(pos+Vector3.new(0,0.18,0)),        Color3.fromRGB(55,55,55),  Enum.Material.SmoothPlastic)
+	makePart(f,"TConsole",Vector3.new(2,0.7,0.3), CFrame.new(pos+Vector3.new(0,1.1,-2.1))*CFrame.Angles(math.rad(-30),0,0), Color3.fromRGB(35,35,35), Enum.Material.SmoothPlastic)
+	neon(f, "TScreen", Vector3.new(1.2,0.35,0.05), CFrame.new(pos+Vector3.new(0,1.28,-2.2))*CFrame.Angles(math.rad(-30),0,0), Color3.fromRGB(0,200,100))
+	for _,ox in pairs({0.9,-0.9}) do
+		makePart(f,"THandle",Vector3.new(0.1,1.2,0.1),CFrame.new(pos+Vector3.new(ox,0.9,-1.8)), Color3.fromRGB(80,80,80), Enum.Material.Metal)
+	end
+end
+
+local function makeRack(f, pos)
+	makePart(f,"RBase",Vector3.new(5,0.3,1.5),  CFrame.new(pos),                              Color3.fromRGB(55,55,55),  Enum.Material.Metal)
+	makePart(f,"RPole",Vector3.new(0.3,3,0.3),  CFrame.new(pos+Vector3.new(0,1.65,0)),        Color3.fromRGB(110,112,120),Enum.Material.Metal)
+	makePart(f,"RArm", Vector3.new(4.4,0.2,0.2),CFrame.new(pos+Vector3.new(0,3.15,0)),        Color3.fromRGB(110,112,120),Enum.Material.Metal)
+	local plateColors = {Color3.fromRGB(20,20,20),Color3.fromRGB(190,40,40),Color3.fromRGB(40,40,190),Color3.fromRGB(40,170,40),Color3.fromRGB(200,180,0)}
+	for i=1,5 do
+		local s = 1.4 - i*0.1
+		makePart(f,"RP"..i, Vector3.new(0.3,s*2,s*2), CFrame.new(pos+Vector3.new(-2+i*0.7,3.15,0)), plateColors[i], Enum.Material.Metal)
+	end
+end
+
+local function makeLiftStation(f, pos, glowCol, label)
+	makePart(f,"LBase",  Vector3.new(6,0.3,4),   CFrame.new(pos),                              Color3.fromRGB(25,25,30),  Enum.Material.SmoothPlastic)
+	for _,ox in pairs({2.5,-2.5}) do for _,oz in pairs({1.5,-1.5}) do
+		makePart(f,"Upright",Vector3.new(0.3,4,0.3),CFrame.new(pos+Vector3.new(ox,2.2,oz)),   Color3.fromRGB(110,112,120),Enum.Material.Metal)
+	end end
+	makePart(f,"CrossF",Vector3.new(5.5,0.3,0.3),CFrame.new(pos+Vector3.new(0,4.1,-1.5)),    Color3.fromRGB(110,112,120),Enum.Material.Metal)
+	makePart(f,"CrossB",Vector3.new(5.5,0.3,0.3),CFrame.new(pos+Vector3.new(0,4.1,1.5)),     Color3.fromRGB(110,112,120),Enum.Material.Metal)
+	makeBarbell(f, pos+Vector3.new(0,2.2,0), glowCol)
+	neon(f,"ZoneGlow",Vector3.new(6,0.05,4),    CFrame.new(pos+Vector3.new(0,0.2,0)),         glowCol or Color3.fromRGB(100,200,100))
+	local sign = makePart(f,"ZoneSign",Vector3.new(4,0.8,0.2),CFrame.new(pos+Vector3.new(0,4.8,-1.5)), Color3.fromRGB(15,15,20))
+	addSurfaceLabel(sign, Enum.NormalId.Front, label or "LIFT", glowCol)
+end
+
+local function makeLampPost(f, pos)
+	makePart(f,"Pole",  Vector3.new(0.4,8,0.4),  CFrame.new(pos+Vector3.new(0,4,0)),           Color3.fromRGB(70,72,80),  Enum.Material.Metal)
+	makePart(f,"Arm",   Vector3.new(0.3,0.3,2),  CFrame.new(pos+Vector3.new(0,8.2,0.9)),       Color3.fromRGB(70,72,80),  Enum.Material.Metal)
+	neon(f,"Light",     Vector3.new(0.9,0.4,0.9),CFrame.new(pos+Vector3.new(0,8.1,1.9)),       Color3.fromRGB(255,240,180))
+end
+
+local function makeTree(f, pos)
+	makePart(f,"Trunk",Vector3.new(1,6,1), CFrame.new(pos+Vector3.new(0,3,0)), Color3.fromRGB(100,70,40), Enum.Material.Wood)
+	local sizes = {5,4,3}
+	local heights = {7,9,10.5}
+	for i=1,3 do
+		local leaf = Instance.new("Part")
+		leaf.Shape  = Enum.PartType.Ball
+		leaf.Size   = Vector3.new(sizes[i],sizes[i],sizes[i])
+		leaf.CFrame = CFrame.new(pos+Vector3.new(0,heights[i],0))
+		leaf.Color  = Color3.fromRGB(30,110+i*10,30)
+		leaf.Material = Enum.Material.Grass
+		leaf.Anchored = true
+		leaf.CanCollide = false
+		leaf.TopSurface = Enum.SurfaceType.Smooth
+		leaf.BottomSurface = Enum.SurfaceType.Smooth
+		leaf.Parent = f
+	end
+end
+
+local function makePillar(f, pos, h)
+	makePart(f,"Pillar",Vector3.new(1.5,h,1.5),   CFrame.new(pos+Vector3.new(0,h/2,0)),       Color3.fromRGB(145,135,125),Enum.Material.SmoothPlastic)
+	makePart(f,"PCap",  Vector3.new(2,0.4,2),     CFrame.new(pos+Vector3.new(0,h+0.2,0)),     Color3.fromRGB(100,90,80),  Enum.Material.SmoothPlastic)
+end
+
+local function buildMap()
+	local map = Instance.new("Folder")
+	map.Name = "LiftingSimulatorMap"
+	map.Parent = Workspace
+
+	-- ---- GYM SHELL ----
+	local GW, GH, GD = 160, 30, 220   -- width, height, depth
+	local GX, GY, GZ = 0, 0, 20       -- center position
+
+	-- Floor
+	makePart(map,"GymFloor",  Vector3.new(GW,1,GD),   CFrame.new(GX,GY+0.5,GZ),             Color3.fromRGB(48,48,54),  Enum.Material.SmoothPlastic)
+	-- Back wall
+	makePart(map,"WallBack",  Vector3.new(GW,GH,1),   CFrame.new(GX,GY+GH/2,GZ+GD/2),      Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	-- Side walls
+	makePart(map,"WallLeft",  Vector3.new(1,GH,GD),   CFrame.new(GX-GW/2,GY+GH/2,GZ),      Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	makePart(map,"WallRight", Vector3.new(1,GH,GD),   CFrame.new(GX+GW/2,GY+GH/2,GZ),      Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	-- Front walls (with 50-stud entrance gap)
+	makePart(map,"FrontL",    Vector3.new(55,GH,1),   CFrame.new(GX-42,GY+GH/2,GZ-GD/2),   Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	makePart(map,"FrontR",    Vector3.new(55,GH,1),   CFrame.new(GX+42,GY+GH/2,GZ-GD/2),   Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	makePart(map,"FrontTop",  Vector3.new(GW,10,1),   CFrame.new(GX,GY+GH-5,GZ-GD/2),      Color3.fromRGB(58,58,68),  Enum.Material.SmoothPlastic)
+	-- Ceiling
+	makePart(map,"GymCeil",   Vector3.new(GW,1,GD),   CFrame.new(GX,GY+GH,GZ),              Color3.fromRGB(38,38,44),  Enum.Material.SmoothPlastic)
+
+	-- Door-frame neon
+	for _,ox in pairs({-25,25}) do
+		neon(map,"DoorNeon",Vector3.new(0.4,GH-10,0.4),CFrame.new(GX+ox,GY+(GH-10)/2,GZ-GD/2),Color3.fromRGB(0,200,255))
+	end
+	neon(map,"DoorNeonTop",Vector3.new(50,0.4,0.4),CFrame.new(GX,GY+GH-10,GZ-GD/2),Color3.fromRGB(0,200,255))
+
+	-- Ceiling lights (neon grid)
+	for i=-3,3 do
+		neon(map,"CLightX",Vector3.new(GW-4,0.3,0.3),CFrame.new(GX,GY+GH-0.6,GZ+i*28),Color3.fromRGB(255,250,230))
+	end
+	for i=-5,5 do
+		neon(map,"CLightZ",Vector3.new(0.3,0.3,GD-4),CFrame.new(GX+i*14,GY+GH-0.6,GZ),Color3.fromRGB(255,250,230))
+	end
+
+	-- Interior pillars
+	for _,ix in pairs({-1,0,1}) do
+		for iz=-2,2 do
+			makePillar(map, Vector3.new(GX+ix*50, GY+1, GZ+iz*35), GH-1)
+		end
+	end
+
+	-- ---- ZONE CARPETS ----
+	local zones = {
+		{col=Color3.fromRGB(28,70,28),  z=GZ-GD/2+15, d=28},   -- Spawn (green)
+		{col=Color3.fromRGB(28,48,95),  z=GZ-GD/2+50, d=40},   -- Beginner (blue)
+		{col=Color3.fromRGB(95,48,18),  z=GZ-GD/2+95, d=40},   -- Intermediate (orange)
+		{col=Color3.fromRGB(95,18,18),  z=GZ-GD/2+140,d=40},   -- Advanced (red)
+		{col=Color3.fromRGB(55,0,75),   z=GZ-GD/2+178,d=26},   -- God (purple)
+	}
+	for _,z in pairs(zones) do
+		makePart(map,"ZoneCarpet",Vector3.new(GW-6,0.2,z.d),CFrame.new(GX,GY+1.1,z.z),z.col,Enum.Material.Fabric,false)
+	end
+
+	-- ---- BEGINNER ZONE (bzZ = center of beginner carpet) ----
+	local bzZ = GZ - GD/2 + 50
+	for _,ox in pairs({-33,-11,11,33}) do
+		makeBench(map, Vector3.new(GX+ox, GY+1.5, bzZ-8))
+		makeBarbell(map, Vector3.new(GX+ox, GY+2, bzZ-8), Color3.fromRGB(50,50,50))
+	end
+	for _,ox in pairs({-22,0,22}) do
+		makeTreadmill(map, Vector3.new(GX+ox, GY+1.5, bzZ+8))
+	end
+	makeRack(map, Vector3.new(GX-62, GY+1.5, bzZ))
+	makeRack(map, Vector3.new(GX+62, GY+1.5, bzZ))
+	-- Mirror on left wall
+	makePart(map,"Mirror", Vector3.new(50,14,0.2), CFrame.new(GX-GW/2+1,GY+8,bzZ), Color3.fromRGB(200,230,255), Enum.Material.Glass, false, 0.1)
+	makePart(map,"MirrorF",Vector3.new(50.6,14.6,0.15),CFrame.new(GX-GW/2+1,GY+8,bzZ+0.18),Color3.fromRGB(80,60,40),Enum.Material.SmoothPlastic)
+	makeLiftStation(map, Vector3.new(GX, GY+1.5, bzZ+16), Color3.fromRGB(50,210,50), "BEGINNER LIFT")
+
+	-- ---- INTERMEDIATE ZONE ----
+	local izZ = GZ - GD/2 + 95
+	for _,ox in pairs({-28,0,28}) do
+		makeBench(map, Vector3.new(GX+ox, GY+1.5, izZ-10))
+		makeBarbell(map, Vector3.new(GX+ox, GY+2, izZ-10), Color3.fromRGB(190,40,40))
+	end
+	for _,ox in pairs({-22,0,22}) do
+		makeTreadmill(map, Vector3.new(GX+ox, GY+1.5, izZ+8))
+	end
+	makeRack(map, Vector3.new(GX-62, GY+1.5, izZ))
+	makeRack(map, Vector3.new(GX+62, GY+1.5, izZ))
+	makePart(map,"Mirror2",Vector3.new(50,14,0.2), CFrame.new(GX+GW/2-1,GY+8,izZ), Color3.fromRGB(200,230,255), Enum.Material.Glass, false, 0.1)
+	makePart(map,"Mirror2F",Vector3.new(50.6,14.6,0.15),CFrame.new(GX+GW/2-1,GY+8,izZ-0.18),Color3.fromRGB(80,60,40),Enum.Material.SmoothPlastic)
+	makeLiftStation(map, Vector3.new(GX, GY+1.5, izZ+16), Color3.fromRGB(255,150,0), "INTERMEDIATE LIFT")
+
+	-- ---- ADVANCED ZONE ----
+	local azZ = GZ - GD/2 + 140
+	for _,ox in pairs({-28,0,28}) do
+		makeBench(map, Vector3.new(GX+ox, GY+1.5, azZ-10))
+		makeBarbell(map, Vector3.new(GX+ox, GY+2, azZ-10), Color3.fromRGB(190,0,0))
+	end
+	-- Pull-up bars
+	for _,ox in pairs({-30,0,30}) do
+		local p = Vector3.new(GX+ox, GY, azZ+10)
+		makePart(map,"PUPoleL",Vector3.new(0.3,5,0.3),CFrame.new(p+Vector3.new(2,2.5,0)),Color3.fromRGB(80,80,80),Enum.Material.Metal)
+		makePart(map,"PUPoleR",Vector3.new(0.3,5,0.3),CFrame.new(p+Vector3.new(-2,2.5,0)),Color3.fromRGB(80,80,80),Enum.Material.Metal)
+		makePart(map,"PUBar",  Vector3.new(4,0.3,0.3),CFrame.new(p+Vector3.new(0,5,0)),   Color3.fromRGB(120,122,130),Enum.Material.Metal)
+	end
+	makeRack(map, Vector3.new(GX-62, GY+1.5, azZ))
+	makeRack(map, Vector3.new(GX+62, GY+1.5, azZ))
+	makeLiftStation(map, Vector3.new(GX, GY+1.5, azZ+16), Color3.fromRGB(255,50,50), "ADVANCED LIFT")
+
+	-- ---- GOD ZONE (raised platform) ----
+	local gzZ = GZ - GD/2 + 178
+	-- Raised dais
+	makePart(map,"GodDais",  Vector3.new(GW-22,2.5,28), CFrame.new(GX,GY+2.25,gzZ+12),  Color3.fromRGB(38,0,58),  Enum.Material.SmoothPlastic)
+	-- Stairs up to dais (left side)
+	for s=1,5 do
+		makePart(map,"GodStair"..s,Vector3.new(14,0.5,2),CFrame.new(GX-GW/2+13,GY+s*0.5-0.25,gzZ+s*1.8),Color3.fromRGB(55,0,75),Enum.Material.SmoothPlastic)
+	end
+	-- Neon trim around dais
+	neon(map,"GodTrimF",  Vector3.new(GW-22,0.3,0.3),CFrame.new(GX,GY+3.6,gzZ),          Color3.fromRGB(180,0,255))
+	neon(map,"GodTrimB",  Vector3.new(GW-22,0.3,0.3),CFrame.new(GX,GY+3.6,gzZ+24),       Color3.fromRGB(180,0,255))
+	for _,ox in pairs({GW/2-12,-(GW/2-12)}) do
+		neon(map,"GodTrimS",Vector3.new(0.3,0.3,28),CFrame.new(GX+ox,GY+3.6,gzZ+12),     Color3.fromRGB(180,0,255))
+	end
+	-- Extra barbells on the dais
+	for _,ox in pairs({-30,0,30}) do
+		makeBarbell(map, Vector3.new(GX+ox, GY+4, gzZ+18), Color3.fromRGB(255,200,0))
+	end
+	makeLiftStation(map, Vector3.new(GX, GY+4, gzZ+8), Color3.fromRGB(180,0,255), "⚡ GOD ZONE ⚡")
+
+	-- ---- TROPHY HALL (side corridor off left wall) ----
+	local TX = GX - GW/2 - 22
+	makePart(map,"THFloor",Vector3.new(22,1,GD),   CFrame.new(TX,GY+0.5,GZ),              Color3.fromRGB(60,40,20),  Enum.Material.Wood)
+	makePart(map,"THWallL",Vector3.new(1,GH,GD),   CFrame.new(TX-11,GY+GH/2,GZ),          Color3.fromRGB(70,50,25),  Enum.Material.Wood)
+	makePart(map,"THCeil", Vector3.new(22,1,GD),   CFrame.new(TX,GY+GH,GZ),               Color3.fromRGB(60,40,20),  Enum.Material.Wood)
+	neon(map,"THLight",    Vector3.new(0.3,0.3,GD-4),CFrame.new(TX-5,GY+GH-0.6,GZ),      Color3.fromRGB(255,220,100))
+	-- Trophy cases
+	for i=-5,5 do
+		local tp = Vector3.new(TX-6, GY+1, GZ+i*18)
+		makePart(map,"TCase",  Vector3.new(2,2.5,2),   CFrame.new(tp+Vector3.new(0,1.25,0)),Color3.fromRGB(50,40,20),  Enum.Material.Wood)
+		-- Glass front
+		makePart(map,"TGlass", Vector3.new(0.1,2,1.8), CFrame.new(tp+Vector3.new(-1.05,1.25,0)),Color3.fromRGB(200,230,255),Enum.Material.Glass,false,0.3)
+		-- Trophy cup inside
+		local cup = makePart(map,"TCup",Vector3.new(0.8,1.5,0.8),CFrame.new(tp+Vector3.new(0,1.8,0)),Color3.fromRGB(255,200,0),Enum.Material.Metal)
+		-- Neon base under case
+		neon(map,"TCaseGlow",Vector3.new(2.2,0.2,2.2),CFrame.new(tp+Vector3.new(0,0.1,0)),Color3.fromRGB(255,180,0))
+	end
+	-- Connecting door hole in left wall (just absence of wall – we open the wall naturally since it's a separate part)
+	-- (No wall placed at the corridor opening)
+
+	-- ---- SPAWN AREA (outside gym) ----
+	makePart(map,"SpawnPad",  Vector3.new(100,0.5,70), CFrame.new(GX,GY+0.5,GZ-GD/2-38),  Color3.fromRGB(55,85,40),  Enum.Material.Grass)
+	makePart(map,"Path",      Vector3.new(50,0.3,18),  CFrame.new(GX,GY+0.6,GZ-GD/2-12),  Color3.fromRGB(100,90,80), Enum.Material.Concrete)
+
+	-- Welcome arch
+	local wSign = makePart(map,"WelcomeSign",Vector3.new(44,6,0.5),CFrame.new(GX,GY+19,GZ-GD/2-2),Color3.fromRGB(15,15,22))
+	addSurfaceLabel(wSign, Enum.NormalId.Back, "💪 LIFTING SIMULATOR 💪", Color3.fromRGB(255,200,0))
+
+	-- Arch pillars
+	for _,ox in pairs({-22,22}) do
+		makePart(map,"ArchPillar",Vector3.new(2,22,2),CFrame.new(GX+ox,GY+11,GZ-GD/2-2),Color3.fromRGB(80,75,70),Enum.Material.SmoothPlastic)
+		neon(map,"ArchNeon",Vector3.new(0.3,22,0.3),CFrame.new(GX+ox+0.2,GY+11,GZ-GD/2-2),Color3.fromRGB(0,200,255))
+	end
+
+	-- Spawn lamps
+	for _,ox in pairs({-18,18}) do
+		makeLampPost(map, Vector3.new(GX+ox, GY+0.5, GZ-GD/2-15))
+		makeLampPost(map, Vector3.new(GX+ox, GY+0.5, GZ-GD/2-35))
+	end
+
+	-- Spawn trees
+	for _,tp in pairs({{-35,-62},{35,-62},{-48,-42},{48,-42},{-30,-28},{30,-28}}) do
+		makeTree(map, Vector3.new(GX+tp[1], GY+0.5, GZ-GD/2+tp[2]))
+	end
+
+	-- Decorative spawn benches
+	for _,ox in pairs({-20,20}) do
+		makePart(map,"SpawnBench",Vector3.new(4,0.5,1),CFrame.new(GX+ox,GY+1,GZ-GD/2-42),Color3.fromRGB(80,60,40),Enum.Material.Wood)
+		makePart(map,"SBLeg",     Vector3.new(0.2,1,0.2),CFrame.new(GX+ox-1.5,GY+0.5,GZ-GD/2-42),Color3.fromRGB(60,50,30),Enum.Material.Wood)
+		makePart(map,"SBLeg2",    Vector3.new(0.2,1,0.2),CFrame.new(GX+ox+1.5,GY+0.5,GZ-GD/2-42),Color3.fromRGB(60,50,30),Enum.Material.Wood)
+	end
+
+	-- ---- OUTDOOR TREES & ROCKS ----
+	local extraTrees = {
+		{-110, 30},{110, 30},{-110, -50},{110, -50},
+		{-90, 90},{90, 90},{-90, -90},{90, -90},
+		{-120, 0},{120, 0},
+	}
+	for _,tp in pairs(extraTrees) do
+		makeTree(map, Vector3.new(tp[1], GY+0.5, tp[2]))
+	end
+	local rocks = {
+		{Vector3.new(-88,0,-80), Vector3.new(4,3,4)},
+		{Vector3.new(90,0,-75),  Vector3.new(3,2,5)},
+		{Vector3.new(-85,0,90),  Vector3.new(5,2,3)},
+		{Vector3.new(90,0,85),   Vector3.new(3,2.5,4)},
+	}
+	for _,r in pairs(rocks) do
+		makePart(map,"Rock",r[2],CFrame.new(r[1]+Vector3.new(0,r[2].Y/2,0)),Color3.fromRGB(108,100,90),Enum.Material.SmoothPlastic)
+	end
+
+	-- ---- BOSS ARENA ----
+	local AX, AZ, AR = 300, 0, 52    -- arena center, radius
+	bossArenaPos = Vector3.new(AX, GY+1, AZ)
+
+	-- Arena floor (dark stone)
+	makePart(map,"ArenaFloor",Vector3.new(AR*2,0.5,AR*2),CFrame.new(AX,GY+0.5,AZ),Color3.fromRGB(28,18,18),Enum.Material.SmoothPlastic)
+
+	-- 8 pillars and wall panels around the arena
+	for i=0,7 do
+		local ang  = (i/8)*math.pi*2
+		local nang = ((i+1)/8)*math.pi*2
+		local px   = AX + math.cos(ang)*AR
+		local pz   = AZ + math.sin(ang)*AR
+		makePillar(map, Vector3.new(px,GY+0.5,pz), 16)
+		-- Wall panel between pillars
+		local mid  = (ang+nang)/2
+		local mx   = AX + math.cos(mid)*AR
+		local mz   = AZ + math.sin(mid)*AR
+		local wp   = makePart(map,"ArenaWall",Vector3.new(38,13,1.5),CFrame.new(mx,GY+7,mz)*CFrame.Angles(0,mid,0),Color3.fromRGB(38,25,25),Enum.Material.SmoothPlastic)
+	end
+
+	-- Neon ring on arena floor
+	for i=0,15 do
+		local ang = (i/16)*math.pi*2
+		neon(map,"ArenaNeon",Vector3.new(0.8,0.3,0.8),CFrame.new(AX+math.cos(ang)*AR,GY+0.8,AZ+math.sin(ang)*AR),Color3.fromRGB(255,40,40))
+	end
+
+	-- Boss spawn pad (center of arena)
+	makePart(map,"BossSpawnPad",Vector3.new(12,0.5,12),CFrame.new(AX,GY+1,AZ),Color3.fromRGB(55,0,0),Enum.Material.SmoothPlastic)
+	for _,v in pairs({{1,0},{-1,0},{0,1},{0,-1}}) do
+		neon(map,"PadNeon",Vector3.new(v[1]==0 and 0.3 or 12.2, 0.2, v[2]==0 and 0.3 or 12.2),
+			CFrame.new(AX+v[1]*6.1,GY+1.3,AZ+v[2]*6.1),Color3.fromRGB(255,0,0))
+	end
+
+	-- Arena sign
+	local aSign = makePart(map,"ArenaSign",Vector3.new(22,5,0.5),CFrame.new(AX,GY+18,AZ-AR+2),Color3.fromRGB(15,5,5))
+	addSurfaceLabel(aSign, Enum.NormalId.Back, "⚔️ BOSS ARENA ⚔️", Color3.fromRGB(255,50,50))
+
+	-- Path from gym to arena
+	makePart(map,"ArenaPath",Vector3.new(8,0.3,130),CFrame.new((GX+GW/2+AX)/2,GY+0.6,AZ),Color3.fromRGB(80,60,50),Enum.Material.Cobblestone)
+	-- Lamp posts along path
+	for i=1,4 do
+		makeLampPost(map, Vector3.new(GX+GW/2+i*24,GY+0.5,AZ-6))
+		makeLampPost(map, Vector3.new(GX+GW/2+i*24,GY+0.5,AZ+6))
+	end
+
+	print("✅ Map built successfully.")
+end
+
+-- ============================================================
+-- BOSS SYSTEM
+-- ============================================================
+local bossState = {
+	active=false, bossIndex=0, currentHP=0, maxHP=0,
+	model=nil, respawnTimer=0,
+}
+
+local function spawnBoss(bossIdx)
+	if bossState.active then return end
+	local bData = Config.BOSSES[bossIdx]
+	if not bData then return end
+
+	local pos = bossArenaPos
+
+	local folder = Instance.new("Folder")
+	folder.Name = "Boss_" .. bData.name
+	folder.Parent = Workspace
+
+	-- Construct boss model from parts
+	local body = makePart(folder,"BossBody",Vector3.new(10,14,8), CFrame.new(pos),                        bData.color,Enum.Material.SmoothPlastic)
+	            makePart(folder,"BossHead",Vector3.new(8,8,8),    CFrame.new(pos+Vector3.new(0,11,0)),     bData.color,Enum.Material.SmoothPlastic)
+	            makePart(folder,"BossArmL",Vector3.new(3,12,3),   CFrame.new(pos+Vector3.new(-7,1,0))*CFrame.Angles(0,0,math.rad(18)), bData.color,Enum.Material.SmoothPlastic)
+	            makePart(folder,"BossArmR",Vector3.new(3,12,3),   CFrame.new(pos+Vector3.new(7,1,0))*CFrame.Angles(0,0,math.rad(-18)),bData.color,Enum.Material.SmoothPlastic)
+	            makePart(folder,"BossLegL",Vector3.new(4,8,4),    CFrame.new(pos+Vector3.new(-3,-11,0)),   bData.color,Enum.Material.SmoothPlastic)
+	            makePart(folder,"BossLegR",Vector3.new(4,8,4),    CFrame.new(pos+Vector3.new(3,-11,0)),    bData.color,Enum.Material.SmoothPlastic)
+	-- Glowing eyes
+	neon(folder,"EyeL",Vector3.new(1.5,1.5,0.5),CFrame.new(pos+Vector3.new(-2,12,-4)),Color3.fromRGB(255,50,0))
+	neon(folder,"EyeR",Vector3.new(1.5,1.5,0.5),CFrame.new(pos+Vector3.new(2,12,-4)), Color3.fromRGB(255,50,0))
+
+	-- Billboard health bar on head
+	local head = folder:FindFirstChild("BossHead")
+	if head then
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0,220,0,34)
+		bb.StudsOffset = Vector3.new(0,7,0)
+		bb.AlwaysOnTop = false
+		bb.Parent = head
+		local bg = Instance.new("Frame")
+		bg.Size = UDim2.new(1,0,1,0)
+		bg.BackgroundColor3 = Color3.fromRGB(15,15,15)
+		bg.BorderSizePixel = 2
+		bg.Parent = bb
+		local bar = Instance.new("Frame")
+		bar.Name = "HPBar"
+		bar.Size = UDim2.new(1,0,0.55,-4)
+		bar.Position = UDim2.new(0,2,0.23,0)
+		bar.BackgroundColor3 = Color3.fromRGB(200,50,50)
+		bar.BorderSizePixel = 0
+		bar.Parent = bg
+		local lbl = Instance.new("TextLabel")
+		lbl.Name = "HPLabel"
+		lbl.Size = UDim2.new(1,0,1,0)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = bData.name
+		lbl.TextColor3 = Color3.fromRGB(255,255,255)
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextScaled = true
+		lbl.Parent = bg
+		bossState.worldHPBar   = bar
+		bossState.worldHPLabel = lbl
+	end
+
+	-- Click detector on the body for attacking
+	local cd = Instance.new("ClickDetector")
+	cd.MaxActivationDistance = 60
+	cd.Parent = body
+
+	bossState.active     = true
+	bossState.bossIndex  = bossIdx
+	bossState.currentHP  = bData.hp
+	bossState.maxHP      = bData.hp
+	bossState.model      = folder
+
+	-- Broadcast
+	R.BossUpdate:FireAllClients({
+		active=true, name=bData.name, hp=bData.hp, maxHP=bData.hp,
+		reqStrength=bData.reqStrength, desc=bData.desc,
+		col={bData.color.R, bData.color.G, bData.color.B},
+	})
+
+	cd.MouseClick:Connect(function(player)
+		local data = playerData[player.UserId]
+		if not data or not bossState.active then return end
+		if (data.strength or 0) < bData.reqStrength then
+			R.Notification:FireClient(player, "⚠️ Need "..fmt(bData.reqStrength).." Strength!", Color3.fromRGB(255,120,0))
+			return
+		end
+		local dmg = math.max(1, (data.strength or 1) * getMult(data))
+		bossState.currentHP = math.max(0, bossState.currentHP - dmg)
+
+		-- Update world health bar
+		local pct = bossState.currentHP / bossState.maxHP
+		if bossState.worldHPBar then
+			bossState.worldHPBar.Size = UDim2.new(math.max(0,pct),0,0.55,-4)
+		end
+		if bossState.worldHPLabel then
+			bossState.worldHPLabel.Text = bData.name.." - "..fmt(bossState.currentHP)
+		end
+
+		-- Broadcast HP update
+		R.BossUpdate:FireAllClients({
+			active=true, name=bData.name,
+			hp=bossState.currentHP, maxHP=bossState.maxHP,
+		})
+
+		if bossState.currentHP <= 0 then
+			bossState.active = false
+			if bossState.model then bossState.model:Destroy(); bossState.model=nil end
+			R.BossUpdate:FireAllClients({active=false, killed=true, name=bData.name})
+
+			-- Rewards to all players; killer gets the pet
+			for _, p in pairs(Players:GetPlayers()) do
+				local d = playerData[p.UserId]
+				if d then
+					d.coins = (d.coins or 0) + bData.coinReward
+					if p == player then
+						local pn = bData.petReward
+						if pn and not tFind(d.ownedPets or {}, pn) then
+							if not d.ownedPets then d.ownedPets = {} end
+							table.insert(d.ownedPets, pn)
+							d.equippedPet = pn
+							R.Notification:FireClient(p, "🐾 New pet: "..pn.."!", Color3.fromRGB(255,215,0))
+						end
+					end
+					R.Notification:FireClient(p, "💀 "..bData.name.." defeated! 💰+"..fmt(bData.coinReward), Color3.fromRGB(255,150,0))
+					sendData(p)
+				end
+			end
+			bossState.respawnTimer = bData.respawnTime or 300
+		end
+	end)
+end
+
+-- ============================================================
+-- PLAYER EVENTS
+-- ============================================================
+Players.PlayerAdded:Connect(function(player)
+	loadData(player)
+	player.CharacterAdded:Connect(function(char)
+		char:WaitForChild("HumanoidRootPart")
+		char:WaitForChild("RightHand", 5)  -- wait up to 5s for R15 hand
+		task.wait(0.2)
+		applyMorph(player)
+		updateWeightModel(player)
+	end)
+	task.wait(2)
+	sendData(player)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	saveData(player)
+	playerData[player.UserId] = nil
+end)
+
+-- ============================================================
+-- REMOTE HANDLERS
+-- ============================================================
+R.Lift.OnServerEvent:Connect(function(player)
+	local data = playerData[player.UserId]
+	if not data then return end
+	local now = tick()
+	if data._lastLift and (now - data._lastLift) < 0.14 then return end
+	data._lastLift = now
+
+	local wData = Config.WEIGHTS[data.currentWeight or 1]
+	if not wData then return end
+	local mult     = getMult(data)
+	local gain     = math.floor(wData.gain * mult)
+	local coinGain = math.floor(wData.coinReward * mult)
+
+	data.strength = (data.strength or 0) + gain
+	data.coins    = (data.coins    or 0) + coinGain
+	if data.strength > (data.maxStrength or 0) then
+		data.maxStrength = data.strength
+	end
+
+	-- Auto-unlock titles
+	for _, t in pairs(Config.TITLES) do
+		if data.strength >= t.reqStrength and not tFind(data.ownedTitles or {}, t.name) then
+			if not data.ownedTitles then data.ownedTitles = {} end
+			table.insert(data.ownedTitles, t.name)
+			R.Notification:FireClient(player, "🏆 Title unlocked: "..t.name.."!", t.color)
+		end
+	end
+	sendData(player)
+end)
+
+R.BuyWeight.OnServerEvent:Connect(function(player, idx)
+	local data  = playerData[player.UserId]; if not data then return end
+	local wData = Config.WEIGHTS[idx];       if not wData then return end
+	local owned = data.ownedWeights or {1}
+	if tFind(owned, idx) then
+		data.currentWeight = idx; updateWeightModel(player); sendData(player); return
+	end
+	-- Must unlock next in sequence
+	if not tFind(owned, idx-1) and idx ~= 1 then
+		R.Notification:FireClient(player, "❌ Unlock the previous weight first!", Color3.fromRGB(255,50,50)); return
+	end
+	if (data.coins or 0) < wData.price then
+		R.Notification:FireClient(player, "❌ Need 💰"..fmt(wData.price).." coins!", Color3.fromRGB(255,50,50)); return
+	end
+	table.insert(data.ownedWeights, idx)
+	data.currentWeight = idx
+	updateWeightModel(player)
+	R.Notification:FireClient(player, "✅ Equipped: "..wData.name.."!", Color3.fromRGB(0,255,100))
+	sendData(player)
+end)
+
+R.BuyPet.OnServerEvent:Connect(function(player, petName)
+	local data = playerData[player.UserId]; if not data then return end
+	local petData
+	for _,p in pairs(Config.PETS) do if p.name==petName then petData=p; break end end
+	if not petData then return end
+	if petData.bossOnly then R.Notification:FireClient(player,"❌ Boss-drop only!",Color3.fromRGB(255,50,50)); return end
+	if tFind(data.ownedPets or {}, petName) then R.Notification:FireClient(player,"❌ Already owned!",Color3.fromRGB(255,100,0)); return end
+	if (data.coins or 0) < petData.price then R.Notification:FireClient(player,"❌ Need 💰"..fmt(petData.price).." coins!",Color3.fromRGB(255,50,50)); return end
+	if not data.ownedPets then data.ownedPets = {} end
+	table.insert(data.ownedPets, petName)
+	data.equippedPet = petName
+	R.Notification:FireClient(player,"🐾 Got: "..petName.."!", Color3.fromRGB(0,255,100))
+	sendData(player)
+end)
+
+R.EquipPet.OnServerEvent:Connect(function(player, petName)
+	local data = playerData[player.UserId]; if not data then return end
+	if petName == nil or tFind(data.ownedPets or {}, petName) then
+		data.equippedPet = petName; sendData(player)
+	end
+end)
+
+R.BuyTitle.OnServerEvent:Connect(function(player, titleName)
+	local data = playerData[player.UserId]; if not data then return end
+	local td
+	for _,t in pairs(Config.TITLES) do if t.name==titleName then td=t; break end end
+	if not td then return end
+	if (data.strength or 0) < td.reqStrength then R.Notification:FireClient(player,"❌ Need "..fmt(td.reqStrength).." str!",Color3.fromRGB(255,100,0)); return end
+	if tFind(data.ownedTitles or {}, titleName) then data.equippedTitle=titleName; sendData(player); return end
+	if (data.coins or 0) < td.price then R.Notification:FireClient(player,"❌ Need 💰"..fmt(td.price).." coins!",Color3.fromRGB(255,50,50)); return end
+	if not data.ownedTitles then data.ownedTitles = {} end
+	table.insert(data.ownedTitles, titleName)
+	data.equippedTitle = titleName
+	R.Notification:FireClient(player,"🏷️ Title: "..titleName.."!", Color3.fromRGB(0,255,100))
+	sendData(player)
+end)
+
+R.EquipTitle.OnServerEvent:Connect(function(player, titleName)
+	local data = playerData[player.UserId]; if not data then return end
+	if tFind(data.ownedTitles or {}, titleName) then data.equippedTitle=titleName; sendData(player) end
+end)
+
+R.BuyMorph.OnServerEvent:Connect(function(player, morphName)
+	local data = playerData[player.UserId]; if not data then return end
+	local md
+	for _,m in pairs(Config.MORPHS) do if m.name==morphName then md=m; break end end
+	if not md then return end
+	if (data.maxStrength or 0) < md.reqStrength then R.Notification:FireClient(player,"❌ Need "..fmt(md.reqStrength).." max str!",Color3.fromRGB(255,100,0)); return end
+	if tFind(data.ownedMorphs or {}, morphName) then
+		data.currentMorph = morphName; applyMorph(player); sendData(player); return
+	end
+	if (data.coins or 0) < md.price then R.Notification:FireClient(player,"❌ Need 💰"..fmt(md.price).." coins!",Color3.fromRGB(255,50,50)); return end
+	if not data.ownedMorphs then data.ownedMorphs = {} end
+	table.insert(data.ownedMorphs, morphName)
+	data.currentMorph = morphName
+	applyMorph(player)
+	R.Notification:FireClient(player,"💪 Morph: "..morphName.."!", Color3.fromRGB(0,200,255))
+	sendData(player)
+end)
+
+R.EquipMorph.OnServerEvent:Connect(function(player, morphName)
+	local data = playerData[player.UserId]; if not data then return end
+	if tFind(data.ownedMorphs or {}, morphName) then
+		data.currentMorph = morphName; applyMorph(player); sendData(player)
+	end
+end)
+
+R.Rebirth.OnServerEvent:Connect(function(player)
+	local data = playerData[player.UserId]; if not data then return end
+	local nextIdx  = (data.rebirths or 0) + 1
+	local rbData   = Config.REBIRTHS[nextIdx]
+	if not rbData then R.Notification:FireClient(player,"⚡ Max rebirths! Ascend!",Color3.fromRGB(255,200,0)); return end
+	if (data.strength or 0) < rbData.reqStrength then
+		R.Notification:FireClient(player,"❌ Need "..fmt(rbData.reqStrength).." Strength!",Color3.fromRGB(255,50,50)); return
+	end
+	data.rebirths     = nextIdx
+	data.rebirthMult  = (data.rebirthMult or 1) * rbData.mult
+	data.strength     = 0
+	data.currentWeight= 1
+	data.ownedWeights = {1}
+	updateWeightModel(player)
+	R.Notification:FireClient(player,"⚡ REBIRTH "..nextIdx.."! "..rbData.name.."! x"..rbData.mult.." mult!", rbData.color)
+	sendData(player); saveData(player)
+end)
+
+R.Ascend.OnServerEvent:Connect(function(player)
+	local data = playerData[player.UserId]; if not data then return end
+	local nextIdx = (data.ascensions or 0) + 1
+	local aData   = Config.ASCENSIONS[nextIdx]
+	if not aData then R.Notification:FireClient(player,"❌ Max ascensions reached!",Color3.fromRGB(255,50,50)); return end
+	if (data.rebirths or 0) < aData.reqRebirths then
+		R.Notification:FireClient(player,"❌ Need "..aData.reqRebirths.." Rebirths!",Color3.fromRGB(255,50,50)); return
+	end
+	data.ascensions    = nextIdx
+	data.ascensionMult = (data.ascensionMult or 1) * aData.permMult
+	data.rebirths      = 0
+	data.rebirthMult   = 1
+	data.strength      = 0
+	data.currentWeight = 1
+	data.ownedWeights  = {1}
+	updateWeightModel(player)
+	R.Notification:FireClient(player,"✨ ASCENSION "..nextIdx.."! "..aData.name.."! x"..aData.permMult.." PERMANENT!", aData.color)
+	sendData(player); saveData(player)
+end)
+
+-- ============================================================
+-- LEADERBOARD
+-- ============================================================
+local function updateLeaderboards()
+	local function getTop50(store)
+		if not store then return {} end
+		local pages, ok = nil, false
+		ok = pcall(function() pages = store:GetSortedAsync(false, 50) end)
+		if not ok or not pages then return {} end
+		local page = nil
+		ok = pcall(function() page = pages:GetCurrentPage() end)
+		if not ok or not page then return {} end
+		local results = {}
+		for _, entry in pairs(page) do
+			local uid = tonumber(string.sub(entry.key, 3)) -- strip "p_"
+			if uid then table.insert(results, {userId=uid, value=entry.value}) end
+		end
+		return results
+	end
+	local strTop  = getTop50(StrengthLB)
+	local timeTop = getTop50(TimeLB)
+	local function resolve(list)
+		local out = {}
+		for _, e in pairs(list) do
+			local name = "Player_"..e.userId
+			pcall(function() name = Players:GetNameFromUserIdAsync(e.userId) end)
+			table.insert(out, {name=name, value=e.value})
+		end
+		return out
+	end
+	R.UpdateLeaderboard:FireAllClients(resolve(strTop), resolve(timeTop))
+end
+
+-- ============================================================
+-- MAIN LOOP
+-- ============================================================
+local lastSave     = tick()
+local lastLBUpdate = tick()
+local lastBossCheck = tick()
+
+RunService.Heartbeat:Connect(function(dt)
+	local now = tick()
+
+	-- Boss respawn
+	if not bossState.active then
+		bossState.respawnTimer = math.max(0, (bossState.respawnTimer or 0) - dt)
+		if bossState.respawnTimer <= 0 and (now - lastBossCheck) > 30 then
+			lastBossCheck = now
+			-- Pick the highest boss that at least one player can fight
+			local highestStr = 0
+			for _, p in pairs(Players:GetPlayers()) do
+				local d = playerData[p.UserId]
+				if d and (d.strength or 0) > highestStr then highestStr = d.strength end
+			end
+			local toSpawn = 1
+			for i = #Config.BOSSES, 1, -1 do
+				if highestStr >= Config.BOSSES[i].reqStrength then toSpawn = i; break end
+			end
+			spawnBoss(toSpawn)
+		end
+	end
+
+	-- Auto-save every 60s
+	if (now - lastSave) > 60 then
+		lastSave = now
+		for _, p in pairs(Players:GetPlayers()) do saveData(p) end
+	end
+
+	-- Leaderboard refresh every 90s
+	if (now - lastLBUpdate) > 90 then
+		lastLBUpdate = now
+		task.spawn(updateLeaderboards)
+	end
+end)
+
+-- ============================================================
+-- INIT
+-- ============================================================
+buildMap()
+task.delay(8,  function() spawnBoss(1) end)
+task.delay(6,  updateLeaderboards)
+print("💪 Lifting Simulator Server loaded!")
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="5">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="6">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="7">
+        <Properties>
+          <string name="Name">LiftingClient</string>
+          <string name="Source"><![CDATA[-- LiftingClient.client.lua
+local Players           = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService      = game:GetService("TweenService")
+local RunService        = game:GetService("RunService")
+local UserInputService  = game:GetService("UserInputService")
+
+local player    = Players.LocalPlayer
+local playerGui = player.PlayerGui
+
+-- Config loads fast (ModuleScript, no yielding needed in practice)
+local Config = require(ReplicatedStorage:WaitForChild("LiftingConfig", 10))
+
+-- ============================================================
+-- STATE (declared FIRST so every function below can use them)
+-- ============================================================
+local R          = {}           -- remotes, filled asynchronously
+local localData  = {}
+local lbStrength = {}
+local lbTime     = {}
+local bossInfo   = {active = false}
+local autoOn     = false
+local liftCD     = false
+local autoTimer  = 0
+
+-- ============================================================
+-- FORMATTERS
+-- ============================================================
+local function fmt(n)
+	n = math.floor(n or 0)
+	if     n >= 1e18 then return string.format("%.2fQT", n/1e18)
+	elseif n >= 1e15 then return string.format("%.2fQ",  n/1e15)
+	elseif n >= 1e12 then return string.format("%.2fT",  n/1e12)
+	elseif n >= 1e9  then return string.format("%.2fB",  n/1e9)
+	elseif n >= 1e6  then return string.format("%.2fM",  n/1e6)
+	elseif n >= 1e3  then return string.format("%.2fK",  n/1e3)
+	else return tostring(n) end
+end
+
+local function fmtTime(s)
+	s = math.floor(s or 0)
+	local h = math.floor(s/3600); local m = math.floor((s%3600)/60)
+	if h > 0 then return h.."h "..m.."m" elseif m > 0 then return m.."m "..(s%60).."s" else return s.."s" end
+end
+
+local function tFind(t, v)
+	if type(t) ~= "table" then return false end
+	for _, x in ipairs(t) do if x == v then return true end end
+	return false
+end
+
+-- ============================================================
+-- UI HELPERS
+-- ============================================================
+local function mkFrame(p, nm, sz, pos, col, tr, z)
+	local f = Instance.new("Frame")
+	f.Name=nm; f.Size=sz; f.Position=pos
+	f.BackgroundColor3=col or Color3.fromRGB(22,22,32)
+	f.BackgroundTransparency=tr or 0; f.BorderSizePixel=0; f.ZIndex=z or 1
+	f.Parent=p; return f
+end
+local function mkLabel(p, nm, sz, pos, txt, col, ts, fnt, z, xa)
+	local l = Instance.new("TextLabel")
+	l.Name=nm; l.Size=sz; l.Position=pos; l.BackgroundTransparency=1
+	l.Text=txt or ""; l.TextColor3=col or Color3.fromRGB(255,255,255)
+	l.TextSize=ts or 16; l.Font=fnt or Enum.Font.GothamBold; l.ZIndex=z or 1
+	l.TextWrapped=true; l.TextXAlignment=xa or Enum.TextXAlignment.Center
+	l.Parent=p; return l
+end
+local function mkBtn(p, nm, sz, pos, txt, bg, tc, z)
+	local b = Instance.new("TextButton")
+	b.Name=nm; b.Size=sz; b.Position=pos
+	b.BackgroundColor3=bg or Color3.fromRGB(50,90,200); b.BorderSizePixel=0
+	b.Text=txt or ""; b.TextColor3=tc or Color3.fromRGB(255,255,255)
+	b.TextSize=15; b.Font=Enum.Font.GothamBold; b.ZIndex=z or 1
+	b.AutoButtonColor=true; b.Parent=p; return b
+end
+local function corner(p, r)
+	local c = Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r or 8); c.Parent=p
+end
+local function stroke(p, col, th)
+	local s = Instance.new("UIStroke"); s.Color=col or Color3.fromRGB(100,100,100)
+	s.Thickness=th or 1; s.Parent=p
+end
+local function grad(p, cs, rot)
+	local g = Instance.new("UIGradient"); g.Color=cs; g.Rotation=rot or 90; g.Parent=p
+end
+local function listLayout(p, pad)
+	local l = Instance.new("UIListLayout"); l.SortOrder=Enum.SortOrder.LayoutOrder
+	l.Padding=UDim.new(0,pad or 5); l.Parent=p
+end
+local function mkScroll(p, nm, sz, pos, z)
+	local sf = Instance.new("ScrollingFrame")
+	sf.Name=nm; sf.Size=sz; sf.Position=pos; sf.BackgroundTransparency=1
+	sf.BorderSizePixel=0; sf.ScrollBarThickness=7
+	sf.ScrollBarImageColor3=Color3.fromRGB(0,150,255)
+	sf.CanvasSize=UDim2.new(0,0,0,0); sf.AutomaticCanvasSize=Enum.AutomaticSize.Y
+	sf.ZIndex=z or 1; sf.Parent=p; return sf
+end
+local function pad(p, px)
+	local u = Instance.new("UIPadding")
+	u.PaddingLeft=UDim.new(0,px); u.PaddingRight=UDim.new(0,px); u.PaddingTop=UDim.new(0,px); u.Parent=p
+end
+
+-- ============================================================
+-- SCREEN GUI  (created immediately — no waiting)
+-- ============================================================
+local sg = Instance.new("ScreenGui")
+sg.Name="LiftingGui"; sg.ResetOnSpawn=false; sg.DisplayOrder=10; sg.Parent=playerGui
+
+-- ---- TOP BAR ----
+local topBar = mkFrame(sg,"TopBar",UDim2.new(1,0,0,58),UDim2.new(0,0,0,0),Color3.fromRGB(12,12,20),0,5)
+stroke(topBar,Color3.fromRGB(0,150,255),2)
+grad(topBar,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(12,12,28)),ColorSequenceKeypoint.new(1,Color3.fromRGB(18,18,40))}))
+mkLabel(topBar,"Logo",UDim2.new(0,185,1,0),UDim2.new(0,10,0,0),"💪 LIFTING SIM",Color3.fromRGB(255,200,0),18,Enum.Font.GothamBlack,6,Enum.TextXAlignment.Left)
+
+local strF = mkFrame(topBar,"StrF",UDim2.new(0,195,0,42),UDim2.new(0.5,-200,0,8),Color3.fromRGB(18,18,38),0,6)
+corner(strF,8); stroke(strF,Color3.fromRGB(0,200,255),1)
+local strLbl     = mkLabel(strF,"Str",  UDim2.new(1,0,0.5,0),UDim2.new(0,0,0,0),  "💪 0",       Color3.fromRGB(100,220,255),17,Enum.Font.GothamBold,7)
+local strGainLbl = mkLabel(strF,"Gain", UDim2.new(1,0,0.5,0),UDim2.new(0,0,0.5,0),"+0/lift",     Color3.fromRGB(100,255,100),12,Enum.Font.Gotham,7)
+
+local coinF = mkFrame(topBar,"CoinF",UDim2.new(0,175,0,42),UDim2.new(0.5,10,0,8),Color3.fromRGB(35,28,8),0,6)
+corner(coinF,8); stroke(coinF,Color3.fromRGB(255,200,0),1)
+local coinLbl = mkLabel(coinF,"Coins",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),"💰 0",Color3.fromRGB(255,220,50),17,Enum.Font.GothamBold,7)
+
+local pInfoF = mkFrame(topBar,"PInfo",UDim2.new(0,240,0,46),UDim2.new(1,-248,0,6),Color3.fromRGB(18,12,28),0,6)
+corner(pInfoF,8); stroke(pInfoF,Color3.fromRGB(150,50,255),1)
+local titleLbl   = mkLabel(pInfoF,"TitleL",  UDim2.new(1,-8,0.5,0),UDim2.new(0,6,0,0),   "[Newbie] "..player.Name,    Color3.fromRGB(200,200,255),13,Enum.Font.GothamBold,7,Enum.TextXAlignment.Left)
+local rebirthLbl = mkLabel(pInfoF,"RebirthL",UDim2.new(1,-8,0.5,0),UDim2.new(0,6,0.5,0),"⚡ R:0 | ✨ Asc:0  x1.00",Color3.fromRGB(255,150,50),11,Enum.Font.Gotham,7,Enum.TextXAlignment.Left)
+
+-- Progress bar
+local progBg = mkFrame(sg,"ProgBg",UDim2.new(0,260,0,8),UDim2.new(0.5,-130,0,60),Color3.fromRGB(20,20,32),0,5)
+corner(progBg,4)
+local progFill = mkFrame(progBg,"Fill",UDim2.new(0,0,1,0),UDim2.new(0,0,0,0),Color3.fromRGB(0,200,100),0,6)
+corner(progFill,4)
+grad(progFill,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(0,255,150)),ColorSequenceKeypoint.new(1,Color3.fromRGB(0,150,80))}))
+
+-- ---- LIFT PANEL ---- (compact horizontal bar pinned to very bottom)
+local liftPanel = mkFrame(sg,"LiftPanel",UDim2.new(0,520,0,68),UDim2.new(0.5,-260,1,-74),Color3.fromRGB(10,12,22),0,5)
+corner(liftPanel,12); stroke(liftPanel,Color3.fromRGB(0,200,255),2)
+grad(liftPanel,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(10,18,38)),ColorSequenceKeypoint.new(1,Color3.fromRGB(6,10,20))}))
+
+-- left: weight name + stats
+local weightNameLbl  = mkLabel(liftPanel,"WName",UDim2.new(0,178,0,24),UDim2.new(0,8,0,4),   "🏋️ Paper Weight",  Color3.fromRGB(200,200,255),13,Enum.Font.GothamBold,6,Enum.TextXAlignment.Left)
+local gainPerLiftLbl = mkLabel(liftPanel,"GainL",UDim2.new(0,178,0,16),UDim2.new(0,8,0,28),  "+0 str/lift",      Color3.fromRGB(100,255,100),11,Enum.Font.Gotham,6,Enum.TextXAlignment.Left)
+local multLbl        = mkLabel(liftPanel,"MultL",UDim2.new(0,178,0,16),UDim2.new(0,8,0,46),  "Mult: 1.00x",      Color3.fromRGB(200,200,100),11,Enum.Font.Gotham,6,Enum.TextXAlignment.Left)
+
+-- center: big lift button
+local liftBtn = mkBtn(liftPanel,"LiftBtn",UDim2.new(0,164,0,54),UDim2.new(0,192,0,7),"LIFT!",Color3.fromRGB(0,140,50),Color3.fromRGB(255,255,255),6)
+liftBtn.TextSize=28; corner(liftBtn,10); stroke(liftBtn,Color3.fromRGB(0,255,100),2)
+grad(liftBtn,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(0,175,55)),ColorSequenceKeypoint.new(1,Color3.fromRGB(0,90,25))}))
+
+-- right: auto toggle
+local autoLiftBtn = mkBtn(liftPanel,"AutoBtn",UDim2.new(0,142,0,54),UDim2.new(0,364,0,7),"🔒 AUTO\n(Rebirth 1)",Color3.fromRGB(42,42,42),Color3.fromRGB(150,150,150),6)
+autoLiftBtn.TextSize=11; corner(autoLiftBtn,8)
+
+-- ---- SIDE BUTTONS ----
+local sideF = mkFrame(sg,"Side",UDim2.new(0,95,0,360),UDim2.new(1,-104,0.5,-180),Color3.fromRGB(8,8,18),0.2,5)
+corner(sideF,10)
+local function sideBtn(nm,txt,col,yp)
+	local b=mkBtn(sideF,nm,UDim2.new(1,-8,0,58),UDim2.new(0,4,0,yp),txt,col,Color3.fromRGB(255,255,255),6)
+	b.TextSize=12; corner(b,8); stroke(b,Color3.fromRGB(255,255,255,60),1); return b
+end
+local shopSideBtn    = sideBtn("ShopBtn",   "🛒\nSHOP",     Color3.fromRGB(20,75,180),  4)
+local rebirthSideBtn = sideBtn("RebirthBtn","⚡\nREBIRTH", Color3.fromRGB(180,80,20),  68)
+local ascendSideBtn  = sideBtn("AscendBtn", "✨\nASCEND",  Color3.fromRGB(100,20,180), 132)
+local lbSideBtn      = sideBtn("LBBtn",     "🏆\nTOP 50",  Color3.fromRGB(20,140,70),  196)
+local bossSideBtn    = sideBtn("BossBtn",   "⚔️\nBOSS",   Color3.fromRGB(140,20,20),  260)
+
+-- ---- SHOP SCREEN ----
+local shopF = mkFrame(sg,"Shop",UDim2.new(0,610,0,530),UDim2.new(0.5,-305,0.5,-265),Color3.fromRGB(10,12,22),0,10)
+corner(shopF,14); stroke(shopF,Color3.fromRGB(0,150,255),2); shopF.Visible=false
+
+local shopHdr = mkFrame(shopF,"SHdr",UDim2.new(1,0,0,52),UDim2.new(0,0,0,0),Color3.fromRGB(12,18,38),0,11)
+corner(shopHdr,14)
+grad(shopHdr,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(0,80,200)),ColorSequenceKeypoint.new(1,Color3.fromRGB(0,40,100))}))
+mkLabel(shopHdr,"T",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),"🛒 SHOP",Color3.fromRGB(255,255,255),22,Enum.Font.GothamBlack,12)
+local shopCloseBtn=mkBtn(shopHdr,"X",UDim2.new(0,40,0,36),UDim2.new(1,-44,0,8),"✕",Color3.fromRGB(180,40,40),Color3.fromRGB(255,255,255),12)
+corner(shopCloseBtn,8)
+
+local tabBarF=mkFrame(shopF,"Tabs",UDim2.new(1,-16,0,38),UDim2.new(0,8,0,56),Color3.fromRGB(18,18,28),0,11)
+corner(tabBarF,8)
+local TAB_NAMES  = {"WEIGHTS","PETS","TITLES","MORPHS"}
+local TAB_COLORS = {Color3.fromRGB(55,110,200),Color3.fromRGB(190,70,190),Color3.fromRGB(190,140,20),Color3.fromRGB(20,155,115)}
+local tabBtns    = {}
+for i,tn in ipairs(TAB_NAMES) do
+	local tw=1/#TAB_NAMES
+	local tb=mkBtn(tabBarF,"Tab_"..tn,UDim2.new(tw,-4,1,-4),UDim2.new(tw*(i-1),2,0,2),tn,Color3.fromRGB(28,28,45),Color3.fromRGB(180,180,180),12)
+	tb.TextSize=12; corner(tb,6); tabBtns[i]=tb
+end
+
+local shopContF=mkFrame(shopF,"SCont",UDim2.new(1,-16,1,-106),UDim2.new(0,8,0,100),Color3.fromRGB(14,14,24),0,11)
+corner(shopContF,8)
+local shopScroll=mkScroll(shopContF,"SS",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),12)
+listLayout(shopScroll,6); pad(shopScroll,6)
+local currentTab="WEIGHTS"
+
+local RARITY_COL={Common=Color3.fromRGB(180,180,180),Uncommon=Color3.fromRGB(50,200,50),Rare=Color3.fromRGB(60,110,255),Epic=Color3.fromRGB(155,0,255),Legendary=Color3.fromRGB(255,150,0),Mythic=Color3.fromRGB(255,50,100)}
+
+local function clearScroll(sf)
+	for _,c in pairs(sf:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
+end
+
+local function makeShopRow(col,nm,desc,price,owned,canBuy,onBuy,onEquip,isEq,extra,icon)
+	local row=mkFrame(shopScroll,"R_"..nm,UDim2.new(1,-4,0,96),UDim2.new(0,2,0,0),Color3.fromRGB(18,20,32),0,13)
+	corner(row,8); stroke(row,col or Color3.fromRGB(80,80,100),1)
+	-- icon swatch (larger, with emoji displayed inside)
+	local sw=mkFrame(row,"SW",UDim2.new(0,72,0,72),UDim2.new(0,8,0.5,-36),col or Color3.fromRGB(100,100,100),0,14); corner(sw,10)
+	if icon and icon~="" then
+		local il=mkLabel(sw,"Icon",UDim2.new(1,-4,1,-4),UDim2.new(0,2,0,2),icon,Color3.fromRGB(255,255,255),36,Enum.Font.GothamBold,15)
+		il.TextScaled=true
+	end
+	mkFrame(row,"Glow",UDim2.new(0,80,0,80),UDim2.new(0,4,0.5,-40),col or Color3.fromRGB(100,100,100),0.75,13)
+	mkLabel(row,"Nm",  UDim2.new(1,-175,0,22),UDim2.new(0,90,0,6),   nm,   Color3.fromRGB(255,255,255),15,Enum.Font.GothamBold,14,Enum.TextXAlignment.Left)
+	mkLabel(row,"Ds",  UDim2.new(1,-175,0,34),UDim2.new(0,90,0,28),  desc or "",Color3.fromRGB(155,155,175),11,Enum.Font.Gotham,14,Enum.TextXAlignment.Left)
+	if extra then mkLabel(row,"Ex",UDim2.new(1,-175,0,16),UDim2.new(0,90,0,64),extra,Color3.fromRGB(120,200,255),11,Enum.Font.GothamBold,14,Enum.TextXAlignment.Left) end
+	mkLabel(row,"Pr",  UDim2.new(0,90,0,20), UDim2.new(1,-180,0,8), price or "FREE",(canBuy or owned) and Color3.fromRGB(255,215,0) or Color3.fromRGB(130,90,90),12,Enum.Font.GothamBold,14)
+	if owned then
+		if isEq then
+			local b=mkBtn(row,"EqB",UDim2.new(0,86,0,30),UDim2.new(1,-94,0.5,-15),"✓ EQUIPPED",Color3.fromRGB(0,110,0),Color3.fromRGB(200,255,200),14)
+			b.TextSize=11; corner(b,6)
+		else
+			local b=mkBtn(row,"EqB",UDim2.new(0,86,0,30),UDim2.new(1,-94,0.5,-15),"EQUIP",Color3.fromRGB(35,90,175),Color3.fromRGB(255,255,255),14)
+			b.TextSize=13; corner(b,6); stroke(b,Color3.fromRGB(0,150,255),1)
+			if onEquip then b.MouseButton1Click:Connect(onEquip) end
+		end
+	elseif canBuy then
+		local b=mkBtn(row,"BuyB",UDim2.new(0,86,0,30),UDim2.new(1,-94,0.5,-15),"BUY",Color3.fromRGB(15,130,50),Color3.fromRGB(255,255,255),14)
+		b.TextSize=15; corner(b,6); stroke(b,Color3.fromRGB(0,230,80),1)
+		if onBuy then b.MouseButton1Click:Connect(onBuy) end
+	else
+		local b=mkBtn(row,"LkB",UDim2.new(0,86,0,30),UDim2.new(1,-94,0.5,-15),"🔒 LOCKED",Color3.fromRGB(55,38,38),Color3.fromRGB(140,100,100),14)
+		b.TextSize=11; corner(b,6)
+	end
+end
+
+local function populateShop(tab)
+	clearScroll(shopScroll); currentTab=tab
+	for i,tb in ipairs(tabBtns) do
+		tb.BackgroundColor3=(TAB_NAMES[i]==tab) and TAB_COLORS[i] or Color3.fromRGB(28,28,45)
+		tb.TextColor3=(TAB_NAMES[i]==tab) and Color3.fromRGB(255,255,255) or Color3.fromRGB(170,170,170)
+	end
+	local d = localData
+	if tab=="WEIGHTS" then
+		for i,w in ipairs(Config.WEIGHTS) do
+			local ow=tFind(d.ownedWeights or {1},i); local isEq=(d.currentWeight or 1)==i
+			local prev=i==1 or tFind(d.ownedWeights or {1},i-1)
+			local can=prev and not ow and (d.coins or 0)>=w.price
+			makeShopRow(w.color,w.name,w.desc,w.price==0 and "FREE" or "💰"..fmt(w.price),ow,can,
+				function() if R.BuyWeight then R.BuyWeight:FireServer(i) end end,
+				function() if R.BuyWeight then R.BuyWeight:FireServer(i) end end,
+				isEq,"+"..fmt(w.gain).." str | +"..fmt(w.coinReward).." coins/lift", w.icon)
+		end
+	elseif tab=="PETS" then
+		for _,p in ipairs(Config.PETS) do
+			local ow=tFind(d.ownedPets or {},p.name); local isEq=d.equippedPet==p.name
+			local can=not ow and not p.bossOnly and (d.coins or 0)>=p.price
+			makeShopRow(p.color,p.name,p.desc,p.bossOnly and "👾 BOSS DROP" or "💰"..fmt(p.price),ow,can,
+				function() if R.BuyPet then R.BuyPet:FireServer(p.name) end end,
+				function() if R.EquipPet then R.EquipPet:FireServer(p.name) end end,
+				isEq,p.rarity.." | +"..math.floor(p.mult*100).."% Strength", p.icon)
+		end
+	elseif tab=="TITLES" then
+		for _,t in ipairs(Config.TITLES) do
+			local ow=tFind(d.ownedTitles or {"Newbie"},t.name); local isEq=d.equippedTitle==t.name
+			local can=not ow and (d.strength or 0)>=t.reqStrength and (d.coins or 0)>=t.price
+			makeShopRow(t.color,t.name,t.desc,t.price==0 and "FREE" or "💰"..fmt(t.price),ow,can,
+				function() if R.BuyTitle then R.BuyTitle:FireServer(t.name) end end,
+				function() if R.EquipTitle then R.EquipTitle:FireServer(t.name) end end,
+				isEq,"Requires: "..fmt(t.reqStrength).." Strength", t.icon)
+		end
+	elseif tab=="MORPHS" then
+		for _,m in ipairs(Config.MORPHS) do
+			local ow=tFind(d.ownedMorphs or {"Default"},m.name); local isEq=d.currentMorph==m.name
+			local can=not ow and (d.maxStrength or 0)>=m.reqStrength and (d.coins or 0)>=m.price
+			makeShopRow(m.color,m.name,m.desc,m.price==0 and "FREE" or "💰"..fmt(m.price),ow,can,
+				function() if R.BuyMorph then R.BuyMorph:FireServer(m.name) end end,
+				function() if R.EquipMorph then R.EquipMorph:FireServer(m.name) end end,
+				isEq,"Req "..fmt(m.reqStrength).." max str | Scale "..m.scale.x.."x", m.icon)
+		end
+	end
+end
+
+for i,tb in ipairs(tabBtns) do tb.MouseButton1Click:Connect(function() populateShop(TAB_NAMES[i]) end) end
+shopCloseBtn.MouseButton1Click:Connect(function() shopF.Visible=false end)
+shopSideBtn.MouseButton1Click:Connect(function()
+	shopF.Visible=not shopF.Visible
+	if shopF.Visible then populateShop(currentTab) end
+end)
+
+-- ---- LEADERBOARD ----
+local lbF=mkFrame(sg,"LB",UDim2.new(0,440,0,580),UDim2.new(0.5,-220,0.5,-290),Color3.fromRGB(10,12,22),0,10)
+corner(lbF,14); stroke(lbF,Color3.fromRGB(255,200,0),2); lbF.Visible=false
+
+local lbHdr=mkFrame(lbF,"LBH",UDim2.new(1,0,0,52),UDim2.new(0,0,0,0),Color3.fromRGB(28,22,5),0,11)
+corner(lbHdr,14)
+grad(lbHdr,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(100,78,0)),ColorSequenceKeypoint.new(1,Color3.fromRGB(50,38,0))}))
+mkLabel(lbHdr,"T",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),"🏆 TOP 50 LEADERBOARD",Color3.fromRGB(255,220,50),20,Enum.Font.GothamBlack,12)
+local lbClose=mkBtn(lbHdr,"X",UDim2.new(0,40,0,36),UDim2.new(1,-44,0,8),"✕",Color3.fromRGB(180,40,40),Color3.fromRGB(255,255,255),12)
+corner(lbClose,8); lbClose.MouseButton1Click:Connect(function() lbF.Visible=false end)
+
+local lbTabF=mkFrame(lbF,"LBTabs",UDim2.new(1,-16,0,38),UDim2.new(0,8,0,56),Color3.fromRGB(18,18,28),0,11)
+corner(lbTabF,8)
+local lbStrTab =mkBtn(lbTabF,"ST",UDim2.new(0.5,-2,1,-4),UDim2.new(0,2,0,2),"💪 STRENGTH",   Color3.fromRGB(0,80,200),Color3.fromRGB(255,255,255),12)
+local lbTimeTab=mkBtn(lbTabF,"TT",UDim2.new(0.5,-2,1,-4),UDim2.new(0.5,2,0,2),"⏱️ TIME PLAYED",Color3.fromRGB(28,28,45),Color3.fromRGB(170,170,170),12)
+lbStrTab.TextSize=13; lbTimeTab.TextSize=13; corner(lbStrTab,6); corner(lbTimeTab,6)
+
+local lbContF=mkFrame(lbF,"LBC",UDim2.new(1,-16,1,-104),UDim2.new(0,8,0,100),Color3.fromRGB(14,14,22),0,11)
+corner(lbContF,8)
+local lbScroll=mkScroll(lbContF,"LBS",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),12)
+listLayout(lbScroll,5); pad(lbScroll,5)
+local currentLBTab="STRENGTH"
+local MEDAL={"🥇","🥈","🥉"}
+
+local function populateLB(tab)
+	currentLBTab=tab
+	lbStrTab.BackgroundColor3 =tab=="STRENGTH" and Color3.fromRGB(0,100,220) or Color3.fromRGB(28,28,45)
+	lbTimeTab.BackgroundColor3=tab=="TIME"     and Color3.fromRGB(140,95,15)  or Color3.fromRGB(28,28,45)
+	lbStrTab.TextColor3=Color3.fromRGB(255,255,255)
+	lbTimeTab.TextColor3=tab=="TIME" and Color3.fromRGB(255,255,255) or Color3.fromRGB(170,170,170)
+	for _,c in pairs(lbScroll:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
+	local data=tab=="STRENGTH" and lbStrength or lbTime
+	if #data==0 then mkLabel(lbScroll,"E",UDim2.new(1,0,0,40),UDim2.new(0,0,0,6),"No leaderboard data yet...",Color3.fromRGB(140,140,140),14,Enum.Font.Gotham,13); return end
+	for i,e in ipairs(data) do
+		local isMe=e.name==player.Name
+		local rf=mkFrame(lbScroll,"R"..i,UDim2.new(1,-4,0,46),UDim2.new(0,2,0,0),isMe and Color3.fromRGB(14,24,44) or Color3.fromRGB(16,18,30),0,13)
+		corner(rf,6); if isMe then stroke(rf,Color3.fromRGB(0,200,255),2) end
+		local rc=i<=3 and ({Color3.fromRGB(255,215,0),Color3.fromRGB(200,200,200),Color3.fromRGB(200,120,50)})[i] or Color3.fromRGB(180,180,180)
+		mkLabel(rf,"Rk",UDim2.new(0,38,1,0),UDim2.new(0,5,0,0),i<=3 and MEDAL[i] or "#"..i,rc,17,Enum.Font.GothamBold,14,Enum.TextXAlignment.Left)
+		mkLabel(rf,"Nm",UDim2.new(1,-170,1,0),UDim2.new(0,48,0,0),isMe and ("⭐ "..e.name) or e.name,isMe and Color3.fromRGB(100,220,255) or Color3.fromRGB(220,220,220),14,Enum.Font.GothamBold,14,Enum.TextXAlignment.Left)
+		local vt=tab=="STRENGTH" and ("💪 "..fmt(e.value)) or ("⏱️ "..fmtTime(e.value))
+		mkLabel(rf,"Vl",UDim2.new(0,112,1,0),UDim2.new(1,-118,0,0),vt,rc,14,Enum.Font.GothamBold,14,Enum.TextXAlignment.Right)
+	end
+end
+
+lbStrTab.MouseButton1Click:Connect(function() populateLB("STRENGTH") end)
+lbTimeTab.MouseButton1Click:Connect(function() populateLB("TIME") end)
+lbSideBtn.MouseButton1Click:Connect(function() lbF.Visible=not lbF.Visible; if lbF.Visible then populateLB(currentLBTab) end end)
+
+-- ---- BOSS HUD ----
+local bossHud=mkFrame(sg,"BH",UDim2.new(0,420,0,64),UDim2.new(0.5,-210,0,62),Color3.fromRGB(14,4,4),0,8)
+corner(bossHud,10); stroke(bossHud,Color3.fromRGB(255,40,0),2); bossHud.Visible=false
+local bossNameLbl=mkLabel(bossHud,"BN",UDim2.new(1,0,0,24),UDim2.new(0,0,0,2),"BOSS",Color3.fromRGB(255,100,50),15,Enum.Font.GothamBold,9)
+local bossHPBg=mkFrame(bossHud,"HB",UDim2.new(0.95,0,0,18),UDim2.new(0.025,0,0,28),Color3.fromRGB(38,8,8),0,9); corner(bossHPBg,6)
+local bossHPBar=mkFrame(bossHPBg,"HF",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),Color3.fromRGB(210,45,45),0,10); corner(bossHPBar,6)
+grad(bossHPBar,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,90,45)),ColorSequenceKeypoint.new(1,Color3.fromRGB(170,18,18))}))
+local bossHPTxt=mkLabel(bossHPBg,"HT",UDim2.new(1,0,1,0),UDim2.new(0,0,0,0),"",Color3.fromRGB(255,255,255),12,Enum.Font.GothamBold,11)
+
+-- ---- REBIRTH POPUP ----
+local rbPop=mkFrame(sg,"RBP",UDim2.new(0,400,0,240),UDim2.new(0.5,-200,0.5,-120),Color3.fromRGB(10,14,28),0,15)
+corner(rbPop,16); stroke(rbPop,Color3.fromRGB(255,150,0),2); rbPop.Visible=false
+grad(rbPop,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(14,20,42)),ColorSequenceKeypoint.new(1,Color3.fromRGB(8,10,20))}))
+mkLabel(rbPop,"T",UDim2.new(1,0,0,44),UDim2.new(0,0,0,10),"⚡ REBIRTH",Color3.fromRGB(255,150,0),26,Enum.Font.GothamBlack,16)
+local rbInfoLbl=mkLabel(rbPop,"I",UDim2.new(1,-20,0,80),UDim2.new(0,10,0,58),"",Color3.fromRGB(200,200,200),13,Enum.Font.Gotham,16)
+local rbConfirm=mkBtn(rbPop,"C",UDim2.new(0.45,0,0,44),UDim2.new(0,10,1,-54),"⚡ CONFIRM",Color3.fromRGB(200,95,0),Color3.fromRGB(255,255,255),16)
+local rbCancel =mkBtn(rbPop,"X",UDim2.new(0.45,0,0,44),UDim2.new(0.5,4,1,-54),"CANCEL",    Color3.fromRGB(55,55,55),Color3.fromRGB(200,200,200),16)
+rbConfirm.TextSize=15; rbCancel.TextSize=15; corner(rbConfirm,10); corner(rbCancel,10)
+rbCancel.MouseButton1Click:Connect(function() rbPop.Visible=false end)
+
+-- ---- ASCEND POPUP ----
+local ascPop=mkFrame(sg,"AP",UDim2.new(0,400,0,260),UDim2.new(0.5,-200,0.5,-130),Color3.fromRGB(8,4,18),0,15)
+corner(ascPop,16); stroke(ascPop,Color3.fromRGB(200,100,255),3); ascPop.Visible=false
+grad(ascPop,ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(18,4,38)),ColorSequenceKeypoint.new(1,Color3.fromRGB(7,2,14))}))
+mkLabel(ascPop,"T",UDim2.new(1,0,0,44),UDim2.new(0,0,0,10),"✨ ASCENSION",Color3.fromRGB(200,100,255),26,Enum.Font.GothamBlack,16)
+local ascInfoLbl=mkLabel(ascPop,"I",UDim2.new(1,-20,0,90),UDim2.new(0,10,0,58),"",Color3.fromRGB(200,200,200),13,Enum.Font.Gotham,16)
+local ascConfirm=mkBtn(ascPop,"C",UDim2.new(0.45,0,0,44),UDim2.new(0,10,1,-54),"✨ ASCEND",Color3.fromRGB(115,45,195),Color3.fromRGB(255,255,255),16)
+local ascCancel =mkBtn(ascPop,"X",UDim2.new(0.45,0,0,44),UDim2.new(0.5,4,1,-54),"CANCEL",   Color3.fromRGB(55,55,55),Color3.fromRGB(200,200,200),16)
+ascConfirm.TextSize=15; ascCancel.TextSize=15; corner(ascConfirm,10); corner(ascCancel,10)
+ascCancel.MouseButton1Click:Connect(function() ascPop.Visible=false end)
+
+-- ---- NOTIFICATIONS (bottom-right, stack up) ----
+local notifStack={}
+local function showNotif(text,col)
+	while #notifStack>5 do local o=table.remove(notifStack,1); if o and o.Parent then o:Destroy() end end
+	local idx=#notifStack+1
+	local n=mkFrame(sg,"Notif_"..tick(),UDim2.new(0,340,0,42),UDim2.new(1,-350,1,-(52+(idx-1)*48)),Color3.fromRGB(14,14,24),0,20)
+	corner(n,8); stroke(n,col or Color3.fromRGB(0,200,100),2)
+	mkLabel(n,"T",UDim2.new(1,-14,1,0),UDim2.new(0,7,0,0),text,col or Color3.fromRGB(200,255,200),13,Enum.Font.GothamBold,21)
+	table.insert(notifStack,n)
+	task.delay(3.5,function()
+		for _,c in pairs(n:GetChildren()) do if c:IsA("TextLabel") then TweenService:Create(c,TweenInfo.new(0.4),{TextTransparency=1}):Play() end end
+		TweenService:Create(n,TweenInfo.new(0.4),{BackgroundTransparency=1}):Play()
+		task.wait(0.45)
+		if n and n.Parent then n:Destroy() end
+		for i2,n2 in ipairs(notifStack) do if n2==n then table.remove(notifStack,i2); break end end
+		for i2,n2 in ipairs(notifStack) do
+			if n2 and n2.Parent then TweenService:Create(n2,TweenInfo.new(0.2),{Position=UDim2.new(1,-350,1,-(52+(i2-1)*48))}):Play() end
+		end
+	end)
+end
+
+-- ============================================================
+-- HUD UPDATE
+-- ============================================================
+local function updateHUD()
+	local d=localData; if not next(d) then return end
+	local str=d.strength or 0; local coins=d.coins or 0
+	local rb=d.rebirths or 0;  local asc=d.ascensions or 0
+	local wData=Config.WEIGHTS[d.currentWeight or 1]
+
+	local petMult=1
+	if d.equippedPet then
+		for _,p in ipairs(Config.PETS) do if p.name==d.equippedPet then petMult=1+p.mult; break end end
+	end
+	local totalMult=(d.rebirthMult or 1)*(d.ascensionMult or 1)*petMult
+	local gain=math.floor((wData and wData.gain or 1)*totalMult)
+
+	strLbl.Text="💪 "..fmt(str);   strGainLbl.Text="+"..fmt(gain).."/lift"
+	coinLbl.Text="💰 "..fmt(coins)
+
+	local tCol=Color3.fromRGB(200,200,255)
+	for _,t in ipairs(Config.TITLES) do if t.name==(d.equippedTitle or "Newbie") then tCol=t.color; break end end
+	titleLbl.Text="["..( d.equippedTitle or "Newbie").."] "..player.Name; titleLbl.TextColor3=tCol
+	rebirthLbl.Text="⚡ R:"..rb.." | ✨ Asc:"..asc.."  x"..string.format("%.2f",totalMult)
+	weightNameLbl.Text="🏋️ "..(wData and wData.name or "???")
+	gainPerLiftLbl.Text="+"..fmt(gain).." strength/lift"
+	multLbl.Text="Multiplier: "..string.format("%.2f",totalMult).."x"
+
+	local nextRB=Config.REBIRTHS[rb+1]
+	if nextRB then
+		TweenService:Create(progFill,TweenInfo.new(0.12),{Size=UDim2.new(math.min(1,str/nextRB.reqStrength),0,1,0)}):Play()
+	else progFill.Size=UDim2.new(1,0,1,0) end
+
+	local autoUnlocked=rb>=1
+	autoLiftBtn.Text=autoUnlocked and (autoOn and "AUTO: ✅ ON" or "AUTO: ❌ OFF") or "🔒 AUTO (1st Rebirth)"
+	autoLiftBtn.BackgroundColor3=autoOn and Color3.fromRGB(0,100,40) or Color3.fromRGB(42,42,42)
+	rebirthSideBtn.BackgroundColor3=(nextRB and str>=nextRB.reqStrength) and Color3.fromRGB(215,95,0) or Color3.fromRGB(80,45,18)
+	local nextAsc=Config.ASCENSIONS[(asc or 0)+1]
+	ascendSideBtn.BackgroundColor3=(nextAsc and rb>=nextAsc.reqRebirths) and Color3.fromRGB(125,48,210) or Color3.fromRGB(58,28,78)
+	bossSideBtn.BackgroundColor3=bossInfo.active and Color3.fromRGB(190,28,28) or Color3.fromRGB(80,18,18)
+end
+
+-- ============================================================
+-- LIFT LOGIC
+-- ============================================================
+local function doLift()
+	if liftCD then return end
+	liftCD=true
+	if R.Lift then R.Lift:FireServer() end
+	TweenService:Create(liftBtn,TweenInfo.new(0.05),{Size=UDim2.new(0,150,0,46)}):Play()
+	task.delay(0.1,function() TweenService:Create(liftBtn,TweenInfo.new(0.1),{Size=UDim2.new(0,164,0,54)}):Play() end)
+	task.delay(0.13,function() liftCD=false end)
+end
+
+liftBtn.MouseButton1Click:Connect(doLift)
+autoLiftBtn.MouseButton1Click:Connect(function()
+	if (localData.rebirths or 0)<1 then showNotif("⚡ Auto Lift unlocks at Rebirth 1!",Color3.fromRGB(255,150,0)); return end
+	autoOn=not autoOn
+	autoLiftBtn.Text=autoOn and "AUTO: ✅ ON" or "AUTO: ❌ OFF"
+	autoLiftBtn.BackgroundColor3=autoOn and Color3.fromRGB(0,100,40) or Color3.fromRGB(42,42,42)
+end)
+RunService.Heartbeat:Connect(function(dt)
+	if autoOn and (localData.rebirths or 0)>=1 then
+		autoTimer=autoTimer+dt
+		if autoTimer>=0.18 then autoTimer=0; if R.Lift then R.Lift:FireServer() end end
+	end
+end)
+UserInputService.InputBegan:Connect(function(inp,gp)
+	if gp then return end
+	if inp.KeyCode==Enum.KeyCode.E or inp.KeyCode==Enum.KeyCode.Space then doLift() end
+end)
+
+-- ---- REBIRTH / ASCEND buttons ----
+rebirthSideBtn.MouseButton1Click:Connect(function()
+	local rb=localData.rebirths or 0; local nx=Config.REBIRTHS[rb+1]
+	if not nx then showNotif("⚡ Max rebirths! Ascend now!",Color3.fromRGB(255,200,0)); return end
+	rbInfoLbl.Text=string.format("Rebirth %d: %s\nRequires: %s Strength\nGain: x%.1f Mult\n\nStrength & weights reset.\nCoins / pets / titles kept.",rb+1,nx.name,fmt(nx.reqStrength),nx.mult)
+	rbPop.Visible=true
+end)
+rbConfirm.MouseButton1Click:Connect(function() rbPop.Visible=false; if R.Rebirth then R.Rebirth:FireServer() end end)
+
+ascendSideBtn.MouseButton1Click:Connect(function()
+	local asc=localData.ascensions or 0; local nx=Config.ASCENSIONS[asc+1]
+	if not nx then showNotif("❌ Maximum Ascensions reached!",Color3.fromRGB(255,50,50)); return end
+	ascInfoLbl.Text=string.format("Ascension %d: %s\nRequires: %d Rebirths\nGain: x%d PERMANENT Mult\nAura: %s\n\nRebirths & strength reset.",asc+1,nx.name,nx.reqRebirths,nx.permMult,nx.aura)
+	ascPop.Visible=true
+end)
+ascConfirm.MouseButton1Click:Connect(function() ascPop.Visible=false; if R.Ascend then R.Ascend:FireServer() end end)
+
+bossSideBtn.MouseButton1Click:Connect(function()
+	if bossInfo.active then showNotif("⚔️ Boss in the Arena — go fight!",Color3.fromRGB(255,80,80))
+	else showNotif("😴 No boss right now. One spawns soon!",Color3.fromRGB(150,150,150)) end
+end)
+
+-- ============================================================
+-- CONNECT REMOTES  (async — GUI is already fully visible above)
+-- ============================================================
+task.spawn(function()
+	local names={"UpdateData","Lift","BuyWeight","BuyPet","EquipPet","BuyTitle","EquipTitle",
+		"BuyMorph","EquipMorph","Rebirth","Ascend","BossUpdate","UpdateLeaderboard","Notification"}
+	for _,n in ipairs(names) do
+		local obj=ReplicatedStorage:WaitForChild(n, 30)
+		if obj then R[n]=obj end
+	end
+
+	R.UpdateData.OnClientEvent:Connect(function(data)
+		localData=data; updateHUD()
+		if shopF.Visible then populateShop(currentTab) end
+		if lbF.Visible   then populateLB(currentLBTab)  end
+	end)
+
+	R.UpdateLeaderboard.OnClientEvent:Connect(function(sData,tData)
+		lbStrength=sData or {}; lbTime=tData or {}
+		if lbF.Visible then populateLB(currentLBTab) end
+	end)
+
+	R.BossUpdate.OnClientEvent:Connect(function(data)
+		bossInfo=data
+		if data.active then
+			bossHud.Visible=true
+			local pct=math.max(0,math.min(1,(data.hp or 0)/(data.maxHP or 1)))
+			bossNameLbl.Text=(data.name or "BOSS").." ⚔️ — Click in Arena!"
+			TweenService:Create(bossHPBar,TweenInfo.new(0.3),{Size=UDim2.new(pct,0,1,0)}):Play()
+			bossHPTxt.Text=fmt(data.hp or 0).." / "..fmt(data.maxHP or 0)
+			if data.hp==data.maxHP then showNotif("⚔️ "..(data.name or "Boss").." appeared! Head to the Boss Arena!",Color3.fromRGB(255,50,50)) end
+		else
+			bossHud.Visible=false
+			if data.killed then showNotif("💀 "..(data.name or "Boss").." was defeated!",Color3.fromRGB(255,150,0)) end
+		end
+		updateHUD()
+	end)
+
+	R.Notification.OnClientEvent:Connect(function(text,col)
+		showNotif(text,col)
+	end)
+
+	-- Ask server for our data now that remotes are ready
+	if R.Lift then R.Lift:FireServer() end  -- harmless trigger that makes server send UpdateData
+	showNotif("💪 Welcome to Lifting Simulator! Press E or click LIFT!",Color3.fromRGB(0,200,255))
+end)
+
+-- ============================================================
+-- INIT HUD (runs immediately with defaults, updates when data arrives)
+-- ============================================================
+updateHUD()
+print("💪 Lifting Client loaded!")
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="8">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+      <float name="Gravity">196.2</float>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+    <Item class="Part" referent="9">
+      <Properties>
+        <string name="Name">Baseplate</string>
+        <bool name="Anchored">true</bool>
+        <token name="BottomSurface">0</token>
+        <Color3uint8 name="Color3uint8">3025185</Color3uint8>
+        <token name="Material">1280</token>
+        <Vector3 name="Position">
+          <X>0</X>
+          <Y>-2</Y>
+          <Z>0</Z>
+        </Vector3>
+        <Vector3 name="size">
+          <X>2048</X>
+          <Y>4</Y>
+          <Z>2048</Z>
+        </Vector3>
+        <token name="TopSurface">0</token>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>

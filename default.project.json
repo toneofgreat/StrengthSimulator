@@ -1,47 +1,55 @@
 {
-  "name": "FindTheLettuces",
+  "name": "LiftingSimulator",
   "tree": {
     "$className": "DataModel",
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "$path": "src/server"
+      "LiftingServer": {
+        "$path": "src/server/LiftingServer.server.lua"
+      }
     },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "$path": "src/shared"
+      "LiftingConfig": {
+        "$path": "src/shared/LiftingConfig.lua"
+      }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "$path": "src/client"
+        "LiftingClient": {
+          "$path": "src/client/LiftingClient.client.lua"
+        }
       }
     },
     "Workspace": {
       "$className": "Workspace",
       "$properties": {
-        "FilteringEnabled": true
+        "FilteringEnabled": true,
+        "Gravity": 196.2
       },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [512, 4, 512],
+          "Size": [2048, 4, 2048],
           "Position": [0, -2, 0],
-          "Color": [0.314, 0.627, 0.235],
+          "Color": [0.18, 0.16, 0.13],
           "Material": "Grass",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth"
         }
-      },
-      "SpawnLocation": {
-        "$className": "SpawnLocation",
-        "$properties": {
-          "Anchored": true,
-          "Size": [8, 1, 8],
-          "Position": [0, 0.5, 8],
-          "Transparency": 1
-        }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Brightness": 3,
+        "OutdoorAmbient": [0.5, 0.5, 0.55],
+        "TimeOfDay": "13:00:00",
+        "FogEnd": 1200,
+        "FogStart": 0
       }
     }
   }
